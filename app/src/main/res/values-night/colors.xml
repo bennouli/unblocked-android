@@ -1,0 +1,5 @@
+<resources>
+    <color name="canvas">#1C1126</color>
+    <color name="splash_background">@color/brand_violet</color>
+    <color name="splash_ink">@color/brand_yellow</color>
+</resources>

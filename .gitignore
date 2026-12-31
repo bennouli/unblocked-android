@@ -1,0 +1,15 @@
+.DS_Store
+.gradle/
+.kotlin/
+.idea/
+build/
+*.iml
+# Where the SDK is on this machine.
+local.properties
+# Signing: never in the repository.
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
+*.hprof

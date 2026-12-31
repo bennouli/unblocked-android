@@ -1,0 +1,7 @@
+<!-- Debug builds only: the Worker on this computer, through `adb reverse`. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

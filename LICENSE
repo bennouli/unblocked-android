@@ -1,0 +1,16 @@
+Copyright (c) 2026 bennouli. All rights reserved.
+
+This source code is published so that it can be read. No permission is granted
+to use, copy, modify, distribute, sublicense or sell it, or any part or modified
+version of it, without prior written permission from the copyright holder.
+
+The rights that GitHub's Terms of Service give to its users, such as viewing and
+forking this repository on GitHub, are not affected.
+
+Parts made by others stay under their own licenses, among them:
+- Material Symbols by Google (icons): Apache License 2.0
+- Gradle Wrapper (gradlew, gradlew.bat, gradle/wrapper): Apache License 2.0
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR
+ANY CLAIM OR DAMAGES ARISING FROM THE SOFTWARE OR ITS USE.

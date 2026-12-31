@@ -1,0 +1,1716 @@
+[
+  {
+    "name": "a new goal",
+    "base": null,
+    "stored": null,
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    }
+  },
+  {
+    "name": "changed on the sending device only",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "changed on another device only",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    }
+  },
+  {
+    "name": "the same change on both",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "deleted, not changed elsewhere",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "sent": null,
+    "goal": null
+  },
+  {
+    "name": "deleted, but changed elsewhere: the change stays",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": null,
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    }
+  },
+  {
+    "name": "changed, but deleted elsewhere: the change stays",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": null,
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "not changed, and deleted elsewhere",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": null,
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "goal": null
+  },
+  {
+    "name": "deleted on both",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": null,
+    "sent": null,
+    "goal": null
+  },
+  {
+    "name": "deletes a goal without knowing what is stored: it stays",
+    "base": null,
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": null,
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    }
+  },
+  {
+    "name": "the same new goal from two devices: all steps of both, the sent one wins in a step both have",
+    "base": null,
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 1, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "c"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 2 },
+      "at": 150
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b", "c"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 1, "start": 2 },
+      "at": 200
+    }
+  },
+  {
+    "name": "two different goals under one id",
+    "base": null,
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "sent": {
+      "root": "other",
+      "nodes": { "other": { "t": "a", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "refused": "other-root"
+  },
+  {
+    "name": "the same field on both: the sent one wins, the later time counts",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 400
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "sent text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 400
+    }
+  },
+  {
+    "name": "different fields of one step: both changes stay",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": false, "d": false, "w": 50 }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true, "w": 50 }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "renamed", "n": [], "a": false, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "renamed", "n": [], "a": true, "d": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "links added on both",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "c"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b", "c"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a link taken away on one side, a text changed on the other",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "renamed", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "renamed", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "links put in another order on the sending device",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b", "a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b", "a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "two links that close a loop together: the sent one is left out",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a loop whose steps would both lose the goal: the way that is stored comes back",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a loop through a new step: of the sent links, the one furthest from the goal is left out",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": ["new"], "a": true, "d": false },
+        "new": { "t": "new", "n": ["a"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["new"], "a": true, "d": false },
+        "new": { "t": "new", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "the way back of a step would close a loop: it is linked to the goal",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step deleted on one side is gone, with what is only below it",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b", "c"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "renamed", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b", "c"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "renamed", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step deleted there and changed here stays, with its link",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "renamed", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "renamed", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step changed there and deleted here stays, with its link",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "renamed", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "renamed", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a changed step brings back the deleted step above it, but not the one beside it",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b", "c"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b", "c"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": true },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step added below a deleted step brings that step back",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["new"], "a": true, "d": false },
+        "new": { "t": "new", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["new"], "a": true, "d": false },
+        "new": { "t": "new", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step deleted here, only the step below it deleted there: both are gone",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a new link to a step that the other side deleted keeps the step",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "each side takes away the link the other one kept: the step stays, linked as stored",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["x"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["x"], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["x"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": ["x"], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["x"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "each side deletes another step above it: the step is linked to the goal",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["x"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["x"], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["x"], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["x"], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["x"], "a": true, "d": false },
+        "x": { "t": "x", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "steps that both lost their way get it back together",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["d", "b"], "a": true, "d": false },
+        "d": { "t": "d", "n": ["c", "a"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["d", "b"], "a": true, "d": false },
+        "d": { "t": "d", "n": ["c", "a"], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["c"], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["b"], "a": true, "d": false },
+        "b": { "t": "b", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": ["c"], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a changed step whose last link would close a loop: it is linked to the goal",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["p", "x", "c"], "a": true, "d": false },
+        "p": { "t": "p", "n": ["m"], "a": true, "d": false },
+        "x": { "t": "x", "n": ["q"], "a": true, "d": false },
+        "q": { "t": "q", "n": ["m"], "a": true, "d": false },
+        "m": { "t": "m", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["x", "c"], "a": true, "d": false },
+        "x": { "t": "x", "n": ["q"], "a": true, "d": false },
+        "q": { "t": "q", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": ["q"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["p", "x", "c"], "a": true, "d": false },
+        "p": { "t": "p", "n": ["m"], "a": true, "d": false },
+        "x": { "t": "x", "n": ["q"], "a": true, "d": false },
+        "q": { "t": "q", "n": ["m"], "a": true, "d": false },
+        "m": { "t": "m", "n": ["c"], "a": true, "d": false },
+        "c": { "t": "c", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["x", "c", "m"], "a": true, "d": false },
+        "x": { "t": "x", "n": ["q"], "a": true, "d": false },
+        "q": { "t": "q", "n": [], "a": true, "d": false },
+        "c": { "t": "c", "n": ["q"], "a": true, "d": false },
+        "m": { "t": "m", "n": ["c"], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step started here and deleted there stays",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "a step started here and finished there: finished, and nothing is being done",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "started here what was finished there, where another step was started: that one",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": "b",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": true },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": "b",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "another step started on each: the sent one",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": "b",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "counters add up what each side added",
+    "base": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 2, "start": 1 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 3, "start": 1 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 4, "start": 2 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 5, "start": 2 },
+      "at": 300
+    }
+  },
+  {
+    "name": "counters lowered by undo on both never go below 0",
+    "base": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 1, "start": 3 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 2 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 2 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": { "goal": { "t": "goal", "n": [], "a": true, "d": false } },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 1 },
+      "at": 300
+    }
+  },
+  {
+    "name": "the next change after one that was merged: base is the goal sent last, not the answer",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "first", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 1, "start": 0 },
+      "at": 200
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "first", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 2, "start": 0 },
+      "at": 250
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "second", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 2, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a", "b"], "a": true, "d": false },
+        "a": { "t": "second", "n": [], "a": true, "d": false },
+        "b": { "t": "b", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 3, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "marked unattainable on the sending device, renamed on the other: both stay",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false, "u": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "stored text", "n": [], "a": true, "d": false, "u": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "no longer unattainable on one side, a time on the other",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false, "u": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false, "u": true, "w": 500 }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false, "w": 500 }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  },
+  {
+    "name": "marked unattainable on one side, started on the other: both stay, and a client that knows unattainable steps doesn't show it as started",
+    "base": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 100
+    },
+    "stored": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false, "u": true }
+      },
+      "doing": null,
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 200
+    },
+    "sent": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    },
+    "goal": {
+      "root": "goal",
+      "nodes": {
+        "goal": { "t": "goal", "n": ["a"], "a": true, "d": false },
+        "a": { "t": "a", "n": [], "a": true, "d": false, "u": true }
+      },
+      "doing": "a",
+      "stuck": { "blocker": 0, "start": 0 },
+      "at": 300
+    }
+  }
+]

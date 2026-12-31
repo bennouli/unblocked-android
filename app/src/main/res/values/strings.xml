@@ -1,0 +1,170 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">Unblocked</string>
+
+    <!-- Everywhere -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="undo">Undo</string>
+    <string name="done">Done</string>
+    <string name="do_this_one">Do this one</string>
+    <string name="unattainable">Unattainable</string>
+    <string name="not_saved">Not saved. Your next change tries again.</string>
+    <string name="not_loaded">Your goals could not be loaded. Changes may not be kept.</string>
+
+    <!-- What the last change did -->
+    <string name="note_done">Done: %1$s.</string>
+    <string name="note_done_freed">Done: %1$s. Now unblocked: %2$s.</string>
+    <string name="note_accepted">Accepted: %1$s.</string>
+    <string name="note_postponed">Back on %1$s: %2$s.</string>
+    <string name="note_deleted">Deleted: %1$s.</string>
+    <string name="note_deleted_elsewhere">“%1$s” was deleted on another device.</string>
+
+    <!-- Home -->
+    <string name="new_goal_header">What do you want to get done?</string>
+    <string name="new_goal_placeholder">One goal you are stuck on</string>
+    <string name="start">Start</string>
+    <string name="example">Example</string>
+    <string name="example_explanation">Each arrow points to what is in the way. Yellow steps have nothing in the way. Purple steps with a raised hand are things you can\'t simply do, like a fear, and they never block the step above them.</string>
+    <string name="ready_steps_header">You can do these now</string>
+    <string name="continue_step">Continue</string>
+    <string name="your_goals">Your goals</string>
+    <string tools:ignore="PluralsCandidate" name="ready_count">%1$d ready</string>
+    <string name="session_ended_banner">Your sign-in has ended. Sign in again to sync your goals.</string>
+
+    <!-- A goal -->
+    <string name="headline_done">Done: %1$s</string>
+    <string name="headline_pick_one">Pick one and do only that</string>
+    <string name="headline_nothing_to_do">Nothing to do right now</string>
+    <string name="ready_to_do">Ready to do</string>
+    <string name="later">Later</string>
+    <string name="do_it_now">Do it now</string>
+    <string name="map">Map</string>
+    <string name="stuck_counts">When you got stuck on a step: something was in the way %1$d×, you just couldn\'t start %2$d×.</string>
+
+    <!-- The question about a step -->
+    <string name="question">What\'s stopping you from\n%1$s?</string>
+    <string name="question_unattainable">What could you do about\n%1$s?</string>
+    <string name="explain_cant_act">Nothing you could do about it? It blocks nothing, so accept it once you are over it.</string>
+    <string name="explain_cleared">Everything you could do about it is done. Accept it to put it behind you.</string>
+    <string name="hint">A task, a missing answer, a fear. Anything counts.</string>
+    <string name="hint_unattainable">A small step, someone to ask, a way around it. Anything counts.</string>
+    <string name="add">Add</string>
+    <string name="add_placeholder">What is in the way?</string>
+    <string name="add_placeholder_unattainable">Something you could do about it</string>
+    <string name="add_more_placeholder">Something in the way after all?</string>
+    <string name="add_more_placeholder_unattainable">Something you could do after all?</string>
+    <string name="link">Pick one already on the map</string>
+    <string name="open_blocker">Open what is in the way of it</string>
+    <string name="remove_blocker">Remove</string>
+    <string name="do_it_now_anyway">Do it now anyway</string>
+    <string name="accept">Accept it</string>
+    <string name="not_done_after_all">Not done after all</string>
+    <string name="not_accepted_after_all">Not accepted after all</string>
+    <string name="more">More</string>
+    <string name="postpone">Not now, pick a time</string>
+    <string name="change_time">Change the time</string>
+    <string name="clear_time">Clear the time</string>
+    <string name="already_done">Already done</string>
+    <string name="mark_unattainable">Mark as unattainable</string>
+    <string name="mark_attainable">Something I can do after all</string>
+    <string name="unattainable_explanation">A fear or anything you can\'t simply do. It never blocks the step above it.</string>
+    <string name="rename">Rename</string>
+    <string name="rename_field">Text</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="delete_goal">Delete goal</string>
+    <string name="delete_question">Delete “%1$s”?</string>
+    <plurals name="also_deletes">
+        <item quantity="one">This also deletes the step below it.</item>
+        <item quantity="other">This also deletes the %1$d steps below it.</item>
+    </plurals>
+
+    <!-- The state of a step -->
+    <string name="goal">Goal</string>
+    <string name="state_ready">Nothing in the way</string>
+    <string name="state_scheduled">Scheduled for %1$s</string>
+    <string name="state_accepted">Accepted</string>
+    <string name="state_cleared">Out of the way</string>
+    <string name="state_cant_act">Can\'t act on it</string>
+    <string name="state_blocked">Blocked by %1$d</string>
+    <string name="state_to_do">%1$d to do about it</string>
+    <string name="map_ready">Could do today</string>
+
+    <!-- Doing one step -->
+    <string name="only_this">Only this. The rest can wait.</string>
+    <string name="gets_closer">This gets you closer to: %1$s</string>
+    <string name="something_in_the_way">Something is in the way</string>
+    <string name="cant_start">Nothing is in the way, I just can\'t start</string>
+    <string name="not_now">Not now</string>
+    <string name="when_again">When will you try again?</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="set_time">Set time</string>
+    <string name="ok">OK</string>
+    <string name="pick_future">Pick a time in the future.</string>
+    <string name="smallest_action">What\'s the smallest first action?</string>
+    <string name="for_step">For: %1$s</string>
+    <string name="smaller_placeholder">e.g. Open the file</string>
+    <string name="smaller_hint">“Email the client” becomes “Open a draft and type Hi”. You can stop after that.</string>
+    <string name="do_that">Do that</string>
+
+    <!-- Signing in -->
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_again">Sign in again</string>
+    <string name="sign_in_explanation">Your goals are kept in your account and are the same on all your devices. If you\'re new here, this makes you one.</string>
+    <string name="sign_in_again_explanation">Sign in as %1$s and everything goes on as before. With another address you get to that account, and the goals of this one wait on this device.</string>
+    <string name="email_address">Email address</string>
+    <string name="send_code">Send me a code</string>
+    <string name="sending">Sending…</string>
+    <string name="no_password">You don\'t need a password.</string>
+    <string name="code_sent">We sent a code to %1$s. It works for 5 minutes.</string>
+    <string name="code">Six-digit code</string>
+    <string name="send_new_code">Send a new code</string>
+    <string name="new_code_sent">A new code is on its way. The last one doesn\'t work any more.</string>
+    <string name="use_another_address">Use another address</string>
+
+    <!-- The account -->
+    <string name="your_account">Your account</string>
+    <string name="email">Email</string>
+    <string name="sync_saved">Saved</string>
+    <string name="sync_on_device">Saved on this device</string>
+    <string name="sync_loading">Loading…</string>
+    <string name="account_explanation">Your goals are the same on every device where you sign in.</string>
+    <string name="account_ended">Your sign-in has ended. Your goals stay on this device and wait until you sign in again.</string>
+    <string name="other_account">This is another account. Nothing was deleted.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_explanation">Signing out removes your goals from this device.</string>
+    <string name="sign_out_unsaved_title">Sign out without saving?</string>
+    <string name="sign_out_unsaved">Goals with changes that are only on this device: %1$d. Signing out removes them for good.</string>
+    <string name="sign_out_anyway">Sign out anyway</string>
+    <string name="stay_signed_in">Stay signed in</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_title">Delete your account?</string>
+    <string name="delete_account_text">This deletes %1$s and all your goals, on every device. You can\'t undo it.</string>
+    <string name="delete_everything">Delete everything</string>
+    <string name="keep_account">Keep my account</string>
+    <string name="delete_needs_code">You signed in a while ago. Enter a new code, and your account and all your goals are deleted.</string>
+    <string name="others_header">Also on this device</string>
+    <string name="others_explanation">Goals of others who signed in here before. They go on when that person signs in again.</string>
+    <string name="others_remove_title">Remove these goals from this device?</string>
+    <string name="others_remove_unsent">Goals of %1$s with changes that are only here: %2$d. Removing them can\'t be undone.</string>
+    <string name="others_remove_safe">The account of %1$s has them all. They stay there.</string>
+    <string name="remove_them">Remove them</string>
+    <string name="keep_them">Keep them</string>
+
+    <!-- What went wrong -->
+    <string name="problem_no_answer">No connection. Try again when you\'re online.</string>
+    <string name="problem_failed">That didn\'t work. Try again in a moment.</string>
+    <string name="problem_unavailable">Signing in isn\'t possible right now.</string>
+    <string name="problem_address">That doesn\'t look like an email address.</string>
+    <string name="problem_wrong_code">That code doesn\'t work. Check the mail, or get a new one.</string>
+    <string name="problem_expired_code">That code has run out. Get a new one.</string>
+    <string name="problem_used_up_code">Too many wrong tries for this code. Get a new one.</string>
+    <string name="problem_too_many_until">That was a lot in a short time. You can go on in %1$s.</string>
+    <string name="problem_too_many">That was a lot in a short time. Take a break and go on later.</string>
+    <string name="problem_signed_out">Your sign-in has ended. Sign in again first.</string>
+    <string name="refused_too_large">This goal is only on this device: it is too big for your account. Delete some of its steps.</string>
+    <string name="refused_merge">This goal is only on this device: with what you added on another one it is too big. Delete some steps you don\'t need.</string>
+    <string name="refused_full">This goal is only on this device: your account is full. Delete a goal you don\'t need.</string>
+    <string name="refused">This goal is only on this device: your account can\'t take it as it is.</string>
+</resources>

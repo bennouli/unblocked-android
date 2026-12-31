@@ -1,0 +1,8 @@
+<!-- Only what the system needs before Compose draws. Everything else is in ui/theme/Color.kt. -->
+<resources>
+    <color name="brand_yellow">#FFE14D</color>
+    <color name="brand_violet">#46238F</color>
+    <color name="canvas">#FBF5E6</color>
+    <color name="splash_background">@color/brand_yellow</color>
+    <color name="splash_ink">@color/brand_violet</color>
+</resources>

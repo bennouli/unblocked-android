@@ -92,6 +92,19 @@ class GoalTest {
     }
 
     @Test
+    fun `a step is in the way of every open step that lists it, parents first`() {
+        val goal = goal(
+            "goal" to step("a", "b", "c"),
+            "a" to step("shared"),
+            "b" to step("shared", isDone = true),
+            "c" to step("shared", "a"),
+            "shared" to step(isDone = true),
+        )
+        assertEquals(listOf("a", "c"), goal.stepsBlockedBy("shared"))
+        assertEquals(emptyList(), goal.stepsBlockedBy("goal"))
+    }
+
+    @Test
     fun `a step can't be linked if that makes a loop, or if it is linked already or done`() {
         val g = goal(
             "goal" to step("parent", "other", "done"),

@@ -61,7 +61,7 @@ fun AccountScreen(session: AccountSession, onBack: () -> Unit, onSignInAgain: ()
     ListScreen(stringResource(R.string.your_account), onBack) {
         if (needsCode) {
             section("why") {
-                row("why", PaddingValues(16.dp)) { Text(stringResource(R.string.delete_needs_code)) }
+                row("why", PaddingValues(TextEdge)) { Text(stringResource(R.string.delete_needs_code)) }
                 row("keep", PaddingValues()) { ActionRow(null, stringResource(R.string.keep_account), { needsCode = false }) }
             }
             codeSection {

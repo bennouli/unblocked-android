@@ -107,15 +107,15 @@ private fun Goals(session: AccountSession, account: Account, store: GoalStore) {
 /** Leads back to where the user was when the system ended the app in the background. */
 @Composable
 private fun RememberPlace(account: Account, store: GoalStore) {
-    var saved by rememberSaveable { mutableStateOf(listOf<String?>(null, null, null)) }
+    var saved by rememberSaveable { mutableStateOf(listOf<String?>(null, null, null, null)) }
     remember(store) {
-        val (id, goal, focus) = saved
-        if (id == account.id && store.state.value.place == Place()) store.restore(Place(goal, focus))
+        val (id, goal, focus, isFocusing) = saved
+        if (id == account.id && store.state.value.place == Place()) store.restore(Place(goal, focus, isFocusing.toBoolean()))
         store
     }
     val state by store.state.collectAsStateWithLifecycle()
     // Read here and not in the effect, which wouldn't run again for a new place.
-    val now = listOf(account.id, state.place.goalId, state.place.focus)
+    val now = listOf(account.id, state.place.goalId, state.place.focus, state.place.isFocusing.toString())
     SideEffect { if (saved != now) saved = now }
 }
 

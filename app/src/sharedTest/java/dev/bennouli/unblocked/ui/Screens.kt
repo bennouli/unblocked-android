@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -35,7 +36,13 @@ class Screens(private val rule: ComposeTestRule) {
 
     fun find(matcher: SemanticsMatcher): SemanticsNodeInteraction {
         rule.waitUntil("${matcher.description} is there", 10_000) { look(matcher) }
-        return rule.onAllNodes(matcher).onFirst()
+        return rule.onAllNodes(matcher).onFirst().also {
+            try {
+                it.performScrollTo()
+            } catch (_: AssertionError) {
+                // Nothing around it scrolls, as in a dialog or a menu.
+            }
+        }
     }
 
     fun tag(tag: String) = find(hasTestTag(tag))

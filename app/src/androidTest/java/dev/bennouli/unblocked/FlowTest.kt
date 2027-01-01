@@ -70,11 +70,12 @@ class FlowTest {
         app.addGoal("Send the invoice")
         app.addBlocker("Find my hours")
         app.openBlocker("Find my hours")
-        app.press("doItButton")
+        app.press("doThisOneButton")
         assertEquals("Find my hours", app.textOf("focusStep"))
 
         launch()
         app.openGoal("Send the invoice")
+        app.press("continueButton")
         assertEquals("Find my hours", app.textOf("focusStep"))
         app.press("doneButton")
         app.notes("Done: Find my hours. Now unblocked: Send the invoice.")
@@ -86,7 +87,8 @@ class FlowTest {
         launch()
         app.sees("1 ready")
         app.openGoal("Send the invoice")
-        assertEquals("Pick one and do only that", app.textOf("headline"))
+        app.asksAbout("Send the invoice")
+        app.tag("doThisOneButton")
         assertTrue(server.texts().contains("Send the invoice"))
     }
 
@@ -103,7 +105,7 @@ class FlowTest {
 
         launch()
         app.openGoal("Call the dentist")
-        assertEquals("Nothing to do right now", app.textOf("headline"))
+        assertTrue("Scheduled for" in app.textOf("stepState"))
         app.tag("doItNowButton")
     }
 }

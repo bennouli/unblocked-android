@@ -1,6 +1,7 @@
 package dev.bennouli.unblocked.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
@@ -18,9 +19,11 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import dev.bennouli.unblocked.model.Fixtures
 import dev.bennouli.unblocked.model.Goal
@@ -117,15 +120,40 @@ class AppTest {
     }
 
     @Test
-    fun `the home screen lists what can be done in any goal, and leads to it`() {
+    fun `the home screen lists what is up next in any goal, and what was started is in progress`() {
         start("g" to Fixtures.ready(), "w" to recent(Fixtures.waiting()), "d" to Fixtures.done())
         assertEquals(2, rule.onAllNodesWithTag("startReadyStepButton").fetchSemanticsNodes().size)
+        app.sees("Up next")
+        app.seesNot("In progress")
         app.sees("2 ready")
         app.press("startReadyStepButton")
         assertEquals("Export the time tracker", app.textOf("focusStep"))
         app.press("backButton")
+        app.sees("In progress")
+        // It is in one of the lists, not in both.
+        assertEquals(2, rule.onAllNodesWithTag("startReadyStepButton").fetchSemanticsNodes().size)
         app.pressText("Continue")
         assertEquals("Export the time tracker", app.textOf("focusStep"))
+    }
+
+    @Test
+    fun `a step on the home screen opens in its goal, and swiping deletes it`() {
+        start("g" to Fixtures.ready())
+        app.find(hasTestTag("readyStep").and(hasText("Write a 3-line honest email draft"))).performClick()
+        app.asksAbout("Write a 3-line honest email draft")
+        assertFalse(app.has("focusStep"))
+        back()
+        app.find(hasTestTag("readyStep").and(hasText("Write a 3-line honest email draft"))).performTouchInput { swipeLeft() }
+        app.notes("Deleted: Write a 3-line honest email draft.")
+        assertEquals(4, goals.getValue("g").steps.size)
+        app.sees("Your goals")
+    }
+
+    @Test
+    fun `swiping the only step of a goal away deletes the goal`() {
+        start("g" to Fixtures.new())
+        app.tag("readyStep").performTouchInput { swipeLeft() }
+        rule.waitUntil { goals.isEmpty() }
     }
 
     @Test
@@ -162,16 +190,16 @@ class AppTest {
     fun `blockers are added one after the other, with the keyboard or the button`() {
         start("g" to Fixtures.new())
         app.openGoal("Send the overdue invoice")
-        app.sees("A task, a missing answer, a fear. Anything counts.")
+        app.sees("A task, a missing answer, a fear")
         app.tag("addBlockerButton").assertIsNotEnabled()
         app.type("Find my hours", "blockerField")
         app.tag("blockerField").performImeAction()
         app.addBlocker("Find the address")
         app.tag("blockerField").assertIsFocused()
-        app.seesNot("Anything counts")
+        assertFalse(app.has("doThisOneButton"))
         assertEquals("Blocked by 2", app.textOf("stepState").removePrefix("Goal "))
-        app.openBlocker("Find my hours")
-        app.press("doItButton")
+        // Nothing is in the way of it, so it can be started right where it is listed.
+        app.press("doBlockerButton")
         assertEquals("Find my hours", app.textOf("focusStep"))
     }
 
@@ -186,22 +214,47 @@ class AppTest {
     }
 
     @Test
-    fun `a step picked on the map is asked about, and the map shows which`() {
+    fun `a step picked on the map gets its card, and the map shows which`() {
         start("g" to Fixtures.ready())
         app.openGoal("Send the overdue invoice")
-        assertEquals("Pick one and do only that", app.textOf("headline"))
+        // With none picked, it is the goal's own.
+        assertEquals("Send the overdue invoice", app.textOf("questionTitle"))
         app.pickOnMap("I don't know my hours")
         app.find(hasTestTag("mapStep").and(hasText("I don't know my hours"))).assertIsSelected()
         assertEquals("Blocked by 1", app.textOf("stepState"))
-        assertFalse(app.has("doItButton"))
+        assertFalse(app.has("doThisOneButton"))
+        app.press("stepAboveLink")
+        app.asksAbout("Send the overdue invoice")
+        assertFalse(app.has("stepAboveLink"))
+    }
+
+    @Test
+    fun `swiping a blocker away removes it, also without swiping`() {
+        start("g" to Fixtures.ready())
+        app.openGoal("Send the overdue invoice")
+        app.openBlocker("I don't know my hours")
+        // From its button on, over the whole row.
+        val before = store.state.value.message?.id ?: 0
+        app.tag("blockerRow").performTouchInput { swipe(Offset(width + 200f, centerY), centerLeft) }
+        app.notes("Deleted: Export the time tracker.")
+        // Once, also while the row is still on its way out.
+        rule.waitForIdle()
+        assertEquals(before + 1, store.state.value.message?.id)
+        app.press("undoButton")
+        val action = app.tag("blockerRow").fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
+        assertEquals("Remove", action.label)
+        rule.runOnUiThread { action.action() }
+        rule.waitUntil { goals.getValue("g").steps.size == 4 }
+        // Nothing is in the way of it any more.
+        app.tag("doThisOneButton").assertIsEnabled()
+        assertFalse(app.has("blockerRow"))
     }
 
     @Test
     fun `removing a blocker that has steps below it asks first`() {
         start("g" to Fixtures.ready())
         app.openGoal("Send the overdue invoice")
-        app.pickOnMap("Send the overdue invoice")
-        app.press("removeBlockerButton")
+        app.tag("blockerRow").performTouchInput { swipeLeft() }
         app.sees("This also deletes the step below it.")
         app.press("confirm")
         app.notes("Deleted: I don't know my hours.")
@@ -214,7 +267,7 @@ class AppTest {
         app.openGoal("Send the overdue invoice")
         app.pickOnMap("Scared of what the client says")
         app.press("linkButton")
-        app.find(hasTestTag("linkItem").and(hasText("Export the time tracker"))).performClick()
+        app.find(hasTestTag("stepItem").and(hasText("Export the time tracker"))).performClick()
         assertEquals(listOf("draft", "export"), goals.getValue("g").steps["fear"]?.blockers)
     }
 
@@ -226,6 +279,19 @@ class AppTest {
         app.press("questionMenu")
         app.menuLacks("pick a time")
         app.sees("Already done")
+        // Only a step in the way of several others can stop blocking one.
+        app.menuLacks("Not in the way of…")
+    }
+
+    @Test
+    fun `a step in the way of two can stop blocking one of them`() {
+        start("g" to recent(Fixtures.everyState()))
+        app.openGoal("Send the overdue invoice")
+        app.pickOnMap("Export the time tracker")
+        app.menu("Not in the way of…")
+        app.find(hasTestTag("stepItem").and(hasText("Scared of what the client says"))).performClick()
+        app.notes("No longer in the way of Scared of what the client says: Export the time tracker.")
+        assertEquals(listOf("draft"), goals.getValue("g").steps["fear"]?.blockers)
     }
 
     // Renaming is in FlowTest: a field in a dialog that a menu opened keeps Robolectric busy without end.
@@ -239,7 +305,7 @@ class AppTest {
         app.pickOnMap("Write a 3-line honest email draft")
         app.menu("Delete")
         app.notes("Deleted: Write a 3-line honest email draft.")
-        assertEquals("Pick one and do only that", app.textOf("headline"))
+        app.asksAbout("Send the overdue invoice")
     }
 
     @Test
@@ -257,7 +323,7 @@ class AppTest {
         app.openGoal("Send the overdue invoice")
         app.pickOnMap("Scared of what the client says")
         app.menu("Mark as unattainable")
-        app.sees("What could you do about")
+        app.sees("What could you do about it?")
         assertEquals("1 to do about it", app.textOf("stepState"))
         app.press("questionMenu")
         app.menuLacks("pick a time")
@@ -280,7 +346,7 @@ class AppTest {
         assertEquals(1, rule.onAllNodesWithTag("unattainableToggle").fetchSemanticsNodes().size)
         assertTrue(rule.onAllNodesWithTag("acceptMenuButton").fetchSemanticsNodes().isEmpty())
         app.find(hasTestTag("unattainableToggle")).performClick()
-        app.tag("doItButton").assertIsEnabled()
+        app.tag("doThisOneButton").assertIsEnabled()
     }
 
     // ---- Doing a step
@@ -289,8 +355,14 @@ class AppTest {
     fun `a finished step tells what it unblocked, until the time is over`() {
         start("g" to Fixtures.ready(doing = "export"))
         app.openGoal("Send the overdue invoice")
-        app.seesNot("Map")
+        // Opening a goal shows the goal, with a way back to the step being done.
+        assertFalse(app.has("focusStep"))
+        assertEquals("Doing now Export the time tracker", app.textOf("doingNow"))
+        app.press("continueButton")
+        assertFalse(app.has("questionTitle"))
+        app.sees("Map")
         app.press("doneButton")
+        app.asksAbout("I don't know my hours")
         app.notes("Done: Export the time tracker. Now unblocked: I don't know my hours.")
         rule.mainClock.advanceTimeBy(12_000)
         rule.waitForIdle()
@@ -302,6 +374,7 @@ class AppTest {
     fun `Undo leads back to doing the step, also from the home screen`() {
         start("g" to Fixtures.ready(doing = "export"))
         app.openGoal("Send the overdue invoice")
+        app.press("continueButton")
         app.press("doneButton")
         app.press("backButton")
         app.press("undoButton")
@@ -310,11 +383,13 @@ class AppTest {
     }
 
     @Test
-    fun `something in the way leads to the question about the step`() {
+    fun `something in the way leads to the field to say what`() {
         start("g" to Fixtures.ready(doing = "export"))
         app.openGoal("Send the overdue invoice")
+        app.press("continueButton")
         app.press("hitBlockerButton")
         app.asksAbout("Export the time tracker")
+        app.tag("blockerField").assertIsFocused()
         app.sees("something was in the way 1×")
     }
 
@@ -322,6 +397,7 @@ class AppTest {
     fun `who can't start does something smaller`() {
         start("g" to Fixtures.ready(doing = "export"))
         app.openGoal("Send the overdue invoice")
+        app.press("continueButton")
         app.press("cantStartButton")
         app.sees("For: Export the time tracker")
         app.tag("doSmallerButton").assertIsNotEnabled()
@@ -332,7 +408,7 @@ class AppTest {
     }
 
     @Test
-    fun `not now puts the step back, and offers a time that it then waits for`() {
+    fun `not now offers a time that the step then waits for, and Cancel keeps doing it`() {
         start("g" to Fixtures.new().copy(doing = "invoice"))
         // The goal itself is what to do, so its name is there once.
         assertEquals("Send the overdue invoice", app.textOf("readyStep"))
@@ -340,10 +416,14 @@ class AppTest {
         app.seesNot("This gets you closer")
         app.press("notNowButton")
         app.sees("When will you try again?")
-        assertNull(goals.getValue("g").doing)
+        app.pressText("Cancel")
+        rule.waitUntil { rule.onAllNodesWithTag("quickTime1").fetchSemanticsNodes().isEmpty() }
+        assertEquals("Send the overdue invoice", app.textOf("focusStep"))
+        app.press("notNowButton")
         app.press("quickTime1")
         app.notes("Back on ")
-        assertEquals("Nothing to do right now", app.textOf("headline"))
+        assertTrue("Scheduled for" in app.textOf("stepState"))
+        app.sees("Something in the way after all?")
         app.press("doItNowButton")
         assertEquals("Send the overdue invoice", app.textOf("focusStep"))
     }
@@ -359,7 +439,6 @@ class AppTest {
         app.pressText("OK")
         app.press("setTimeButton")
         rule.waitUntil { goals.getValue("g").steps["invoice"]?.notBefore != null }
-        app.pickOnMap("Send the overdue invoice")
         app.menu("Clear the time")
         rule.waitUntil { goals.getValue("g").steps["invoice"]?.notBefore == null }
     }
@@ -382,14 +461,27 @@ class AppTest {
         Thread.sleep(3_100)
         rule.mainClock.advanceTimeBy(3_200)
         rule.mainClock.autoAdvance = true
-        app.tag("doItButton").assertIsEnabled()
+        app.tag("doThisOneButton").assertIsEnabled()
     }
 
     @Test
     fun `a finished goal says so`() {
         start("d" to Fixtures.done())
         app.openGoal("Renew the passport")
-        assertEquals("Done: Renew the passport", app.textOf("headline"))
+        assertEquals("Goal Done", app.textOf("stepState"))
+        app.press("reopenButton")
+        app.tag("doThisOneButton").assertIsEnabled()
+    }
+
+    @Test
+    fun `picking another step leaves the one being done to continue, also in the list`() {
+        start("g" to Fixtures.ready(doing = "export"))
+        app.openGoal("Send the overdue invoice")
+        app.press("continueButton")
+        app.find(hasTestTag("mapStep").and(hasText("I don't know my hours"))).performSemanticsAction(SemanticsActions.OnClick)
+        app.asksAbout("I don't know my hours")
+        app.press("continueBlockerButton")
+        assertEquals("Export the time tracker", app.textOf("focusStep"))
     }
 
     // ---- What went wrong
@@ -400,7 +492,7 @@ class AppTest {
         server.refusal = "too-large" to false
         app.openGoal("Send the overdue invoice")
         app.pickOnMap("Export the time tracker")
-        app.press("doItButton")
+        app.press("doThisOneButton")
         app.press("doneButton")
         rule.runOnUiThread { session.syncNow() }
         rule.waitUntil(5_000) { session.state.value.refusals.isNotEmpty() }
@@ -414,6 +506,7 @@ class AppTest {
         goalsFolder.deleteRecursively()
         goalsFolder.writeText("in the way")
         app.openGoal("Send the overdue invoice")
+        app.press("continueButton")
         app.press("hitBlockerButton")
         app.sees("Not saved. Your next change tries again.")
     }
@@ -421,7 +514,7 @@ class AppTest {
     // ---- Coming back
 
     @Test
-    fun `after the system ended the app the user is back at the question`() {
+    fun `after the system ended the app the user is back at the step`() {
         server.put("g", WireGoal(Fixtures.ready()))
         enterAnn()
         val restoration = StateRestorationTester(rule)
@@ -432,6 +525,10 @@ class AppTest {
         assertNull(store.state.value.place.goalId)
         restoration.emulateSavedInstanceStateRestore()
         app.asksAbout("Export the time tracker")
+        app.press("doThisOneButton")
+        session = session()
+        restoration.emulateSavedInstanceStateRestore()
+        assertEquals("Export the time tracker", app.textOf("focusStep"))
     }
 
     @Test
@@ -448,7 +545,7 @@ class AppTest {
 
     @Test
     @Config(qualifiers = "w900dp-h420dp-xxhdpi")
-    fun `on a wide screen the map is beside the lists`() {
+    fun `on a wide screen the map is beside the card`() {
         start("g" to Fixtures.ready())
         app.openGoal("Send the overdue invoice")
         app.pickOnMap("Export the time tracker")

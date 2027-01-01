@@ -6,6 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 // The palette, the same as in the iOS app.
 private val Yellow = Color(0xFFFFE14D)
@@ -24,13 +25,66 @@ data class UnblockedColors(
     /** An unattainable step that is still in the way. */
     val unattainable: Color = Purple,
     val onSignal: Color = Color.Black,
-    /** The screen for doing one step: yellow with violet, in the dark violet with yellow. */
+    /** The card of the step being done: yellow with violet, in the dark violet with yellow. */
     val focusBackground: Color,
     val focusInk: Color,
 )
 
 internal val LightUnblockedColors = UnblockedColors(focusBackground = Yellow, focusInk = Violet)
 internal val DarkUnblockedColors = UnblockedColors(focusBackground = Violet, focusInk = Yellow)
+
+/**
+ * The colours of a step's card. Each card has the same kinds of text, a box for what is in the way with a field in it, and
+ * one main action. None can be seen through, so that a row which is swiped away covers what is behind it.
+ */
+@Immutable
+data class CardColors(
+    val ground: Color,
+    val ink: Color,
+    val muted: Color,
+    val link: Color,
+    val box: Color,
+    /** Between the steps in the box. */
+    val line: Color,
+    val field: Color,
+    val action: Color,
+    val onAction: Color,
+)
+
+internal fun plainCard(scheme: ColorScheme) = CardColors(
+    ground = scheme.surfaceContainerLowest,
+    ink = scheme.onSurface,
+    muted = scheme.onSurfaceVariant,
+    link = scheme.primary,
+    box = scheme.background,
+    line = scheme.outlineVariant,
+    field = scheme.surfaceContainerLowest,
+    action = Yellow,
+    onAction = Color.Black,
+)
+
+/** A step one can do now, the same in light and dark. Its button is violet, because yellow would be lost on it. */
+internal val ReadyCard = tintedCard(Yellow, Color.Black, link = Violet, box = Color.White.copy(alpha = 0.45f), field = Color.White.copy(alpha = 0.85f))
+    .copy(action = Violet, onAction = Yellow)
+
+/** An unattainable step: a deep violet on which the yellow button stands out, the same in light and dark. */
+internal val UnattainableCard =
+    tintedCard(Violet, Color.White, link = Color.White, box = Color.Black.copy(alpha = 0.22f), field = Color.White.copy(alpha = 0.14f))
+
+private fun tintedCard(ground: Color, ink: Color, link: Color, box: Color, field: Color): CardColors {
+    val solidBox = box.compositeOver(ground)
+    return CardColors(
+        ground = ground,
+        ink = ink,
+        muted = ink.copy(alpha = 0.75f).compositeOver(ground),
+        link = link,
+        box = solidBox,
+        line = ink.copy(alpha = 0.18f).compositeOver(solidBox),
+        field = field.compositeOver(solidBox),
+        action = Yellow,
+        onAction = Color.Black,
+    )
+}
 
 val LocalUnblockedColors = staticCompositionLocalOf { LightUnblockedColors }
 

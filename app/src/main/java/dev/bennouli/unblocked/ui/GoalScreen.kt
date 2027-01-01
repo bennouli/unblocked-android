@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,25 +41,23 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.bennouli.unblocked.R
 import dev.bennouli.unblocked.model.Goal
-import dev.bennouli.unblocked.model.GoalHeadline
 import dev.bennouli.unblocked.model.GoalStore
 import dev.bennouli.unblocked.model.GoalsState
 import dev.bennouli.unblocked.model.StepId
 import dev.bennouli.unblocked.model.hasBeenStuck
-import dev.bennouli.unblocked.model.headline
 import dev.bennouli.unblocked.sync.AccountSession
 import dev.bennouli.unblocked.ui.theme.LocalUnblockedColors
+import kotlinx.coroutines.launch
 
-/** From this width on, the map is beside the lists instead of below them. */
+/** From this width on, the map is beside the card instead of below it. */
 private val TwoPanesWidth = 840.dp
 
-/** One goal: the question, what can be done now and later, and the map. Only the step being done, while one is. */
+/** One goal: a card for the step picked on the map, or for the goal itself, and the map. The step being done has a card of its own. */
 @Composable
 fun GoalScreen(goalId: String, store: GoalStore, session: AccountSession, onBack: () -> Unit) {
     val live by store.state.collectAsStateWithLifecycle()
@@ -73,30 +72,14 @@ fun GoalScreen(goalId: String, store: GoalStore, session: AccountSession, onBack
     var pendingDeletion by remember { mutableStateOf<PendingDeletion?>(null) }
     val celebration = rememberCelebration(goal, state.now)
 
-    val doing = state.doingStep(goal)
-    if (doing != null) {
-        FocusScreen(
-            goal,
-            doing,
-            state.saveProblem,
-            onBack = onBack,
-            onDone = { store.finish(doing) },
-            onHitBlocker = { store.hitBlocker(doing) },
-            onCantStart = { shrinking = doing },
-            // The step goes back at once; the sheet then offers a time and can simply be dismissed.
-            onNotNow = {
-                store.putBack()
-                postponing = doing
-            },
-        )
-    } else {
-        GoalOverview(
-            goalId, goal, state, refusals[goalId], celebration, store, onBack,
-            onPostpone = { postponing = it },
-            onRename = { renaming = it },
-            onAskDeletion = { pendingDeletion = it },
-        )
-    }
+    GoalOverview(
+        goalId, goal, state, refusals[goalId], celebration, store, onBack,
+        // Setting a time stops doing the step; closing the sheet changes nothing.
+        onPostpone = { postponing = it },
+        onShrink = { shrinking = it },
+        onRename = { renaming = it },
+        onAskDeletion = { pendingDeletion = it },
+    )
 
     postponing?.let { step ->
         TimeSheet(goal.steps[step]?.text.orEmpty(), store, { store.setTime(step, it) }) { postponing = null }
@@ -113,7 +96,7 @@ fun GoalScreen(goalId: String, store: GoalStore, session: AccountSession, onBack
 
 /** The last value that was right. */
 @Composable
-private fun <T : Any> rememberLast(value: T, isRight: (T) -> Boolean): T? {
+fun <T : Any> rememberLast(value: T, isRight: (T) -> Boolean): T? {
     val last = remember { arrayOfNulls<Any>(1) }
     if (isRight(value)) last[0] = value
     @Suppress("UNCHECKED_CAST")
@@ -155,28 +138,30 @@ private fun GoalOverview(
     store: GoalStore,
     onBack: () -> Unit,
     onPostpone: (StepId) -> Unit,
+    onShrink: (StepId) -> Unit,
     onRename: (StepId) -> Unit,
     onAskDeletion: (PendingDeletion) -> Unit,
 ) {
-    val now = state.now
-    val current = state.currentStep(goal)
-    // The step being asked about has its own button above, so it isn't listed a second time.
-    val ready = goal.readySteps(now).filter { it != current }
-    val waiting = goal.waitingSteps(now).filter { it != current }
-    // With no question on screen, the headline goes into the list it is about.
-    val headline = if (current == null) goal.headline(now) else null
-    val isInReady = headline == GoalHeadline.PickOne && ready.isNotEmpty()
-    val isInLater = headline == GoalHeadline.NothingToDo && waiting.isNotEmpty()
+    val doing = state.doingStep(goal)
+    val focused = state.focusedStep(goal)
+    val current = focused ?: state.pickedStep(goal)
 
     val listState = rememberLazyListState()
-    var shown by remember { mutableStateOf(current) }
-    LaunchedEffect(current) {
-        // The new question, or the headline, is at the top.
-        if (shown != current) listState.animateScrollToItem(0)
-        shown = current
+    val scope = rememberCoroutineScope()
+    val card = current to (focused != null)
+    var shown by remember { mutableStateOf(card) }
+    LaunchedEffect(card) {
+        // The new card is at the top, unless its field takes the focus and is scrolled to.
+        if (shown != card && !state.wantsKeyboard) listState.animateScrollToItem(0)
+        shown = card
+    }
+    val onPick = { step: StepId ->
+        store.pickStep(step)
+        // The card of this step is there already, and nothing else would scroll to it.
+        if (step == current) scope.launch { listState.animateScrollToItem(0) }
     }
 
-    val map = @Composable { StepMap(goal, now, current = current, celebration = celebration, onPick = store::pickStep) }
+    val map = @Composable { StepMap(goal, state.now, current = current, celebration = celebration, onPick = onPick) }
     val mapFooter: (@Composable () -> Unit)? = if (goal.hasBeenStuck) {
         { SectionFooter(stringResource(R.string.stuck_counts, goal.stuckOnBlocker, goal.stuckOnStarting)) }
     } else {
@@ -195,57 +180,30 @@ private fun GoalOverview(
                         }
                     }
 
-                    if (current != null) {
-                        questionSections(goalId, goal, current, state, store, { onPostpone(current) }, { onRename(current) }, onAskDeletion)
-                    } else if (headline != null && !isInReady && !isInLater) {
-                        // Only a done goal, or one with nothing ready or waiting, has a headline that stands alone.
-                        section("headline") {
-                            row("headline", PaddingValues(20.dp)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        headline.text(goal),
-                                        Modifier.weight(1f).semantics { heading() }.testTag("headline"),
-                                        style = MaterialTheme.typography.headlineSmall,
-                                    )
-                                    if (headline == GoalHeadline.Done) GoalDoneSeal(if (celebration.isGoalDone) celebration.id else 0)
-                                }
-                            }
+                    if (focused != null) {
+                        single("focus $focused") {
+                            FocusCard(
+                                goal,
+                                focused,
+                                onDone = { store.finish(focused) },
+                                onHitBlocker = { store.hitBlocker(focused) },
+                                onCantStart = { onShrink(focused) },
+                                onNotNow = { onPostpone(focused) },
+                            )
                         }
-                    }
-
-                    if (ready.isNotEmpty()) {
-                        section(
-                            "ready",
-                            header = { if (current != null) SectionHeader(stringResource(R.string.ready_to_do)) },
-                        ) {
-                            if (isInReady) row("headline") { ListHeadline(GoalHeadline.PickOne.text(goal)) }
-                            for (id in ready) {
-                                row(id) {
-                                    RowWithButton(
-                                        text = { StepText(goal, id) },
-                                        button = {
-                                            ReadyButton(
-                                                stringResource(R.string.do_this_one),
-                                                { store.start(id) },
-                                                Modifier.testTag("doThisOneButton"),
-                                            )
-                                        },
-                                    )
-                                }
-                            }
+                    } else {
+                        // Another step is open: a way back to the one being done.
+                        if (doing != null) {
+                            section("doing") { row("doing") { DoingNow(goal.steps[doing]?.text.orEmpty(), store::continueDoing) } }
                         }
-                    }
-
-                    if (waiting.isNotEmpty()) {
-                        section(
-                            "later",
-                            // The headline inside the box already says what these are.
-                            header = { if (!isInLater) SectionHeader(stringResource(R.string.later)) },
-                        ) {
-                            if (isInLater) row("headline") { ListHeadline(GoalHeadline.NothingToDo.text(goal)) }
-                            for (id in waiting) {
-                                row(id) { WaitingRow(goal, id, now) { store.start(id) } }
-                            }
+                        single("card $current") {
+                            StepCard(
+                                goalId, goal, current, state, store,
+                                goalDoneTrigger = if (celebration.isGoalDone) celebration.id else 0,
+                                onPostpone = { onPostpone(current) },
+                                onRename = { onRename(current) },
+                                onAskDeletion = onAskDeletion,
+                            )
                         }
                     }
 
@@ -272,41 +230,19 @@ private fun GoalOverview(
 }
 
 @Composable
-private fun StepText(goal: Goal, id: StepId) =
-    Text(goal.steps[id]?.text.orEmpty(), style = MaterialTheme.typography.bodyLarge)
-
-@Composable
-private fun WaitingRow(goal: Goal, id: StepId, now: Long, onStart: () -> Unit) = RowWithButton(
+private fun DoingNow(step: String, onContinue: () -> Unit) = RowWithButton(
     text = {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            StepText(goal, id)
-            goal.steps[id]?.notBefore?.let { time ->
-                val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon(R.drawable.ic_time, size = textSize(16.dp), tint = muted)
-                    Text(rememberTimeText().short(time, now), color = muted, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+        Column(Modifier.semantics(mergeDescendants = true) {}.testTag("doingNow"), Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.doing_now),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(step, style = MaterialTheme.typography.titleMedium)
         }
     },
-    button = { ReadyButton(stringResource(R.string.do_it_now), onStart, Modifier.testTag("doItNowButton")) },
+    button = { ReadyButton(stringResource(R.string.continue_step), onContinue, Modifier.testTag("continueButton")) },
 )
-
-/** The headline as the first row of the list it is about, so it reads as an instruction for those rows, not as one of them. */
-@Composable
-private fun ListHeadline(text: String) = Text(
-    text,
-    Modifier.semantics { heading() }.testTag("headline"),
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    style = MaterialTheme.typography.titleSmall,
-)
-
-@Composable
-private fun GoalHeadline.text(goal: Goal): String = when (this) {
-    GoalHeadline.Done -> stringResource(R.string.headline_done, goal.title)
-    GoalHeadline.PickOne -> stringResource(R.string.headline_pick_one)
-    GoalHeadline.NothingToDo -> stringResource(R.string.headline_nothing_to_do)
-}
 
 /** Says that a goal is only on this device and what one can do. Nothing while it is only a matter of time. */
 private fun refusalText(reason: String?): Int? = when (reason) {
@@ -317,9 +253,9 @@ private fun refusalText(reason: String?): Int? = when (reason) {
     else -> R.string.refused
 }
 
-/** The seal beside "Done: …". It springs in with a burst when the goal was just finished, and sits still otherwise. */
+/** The seal on the card of a done goal. It springs in with a burst when the goal was just finished, and sits still otherwise. */
 @Composable
-private fun GoalDoneSeal(trigger: Int) {
+fun GoalDoneSeal(trigger: Int) {
     val colors = LocalUnblockedColors.current
     val scale = remember { Animatable(1f) }
     // 0 hides the burst ring; it grows and fades as this goes to 1.

@@ -132,6 +132,10 @@ data class Goal(
     fun waitingSteps(now: Long): List<StepId> =
         liveSteps().filter { state(it, now) == StepState.Later }.sortedBy { steps[it]?.notBefore }
 
+    /** The open steps that [id] is in the way of, parents first. */
+    fun stepsBlockedBy(id: StepId): List<StepId> =
+        preorder(passingDoneSteps = true).filter { above -> steps[above]?.let { !it.isDone && id in it.blockers } == true }
+
     /** Steps that can be added as a blocker of [id] without making a loop. */
     fun linkableSteps(id: StepId): List<StepId> {
         val step = steps[id] ?: return emptyList()

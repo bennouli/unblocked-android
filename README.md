@@ -43,6 +43,7 @@ In `app/src/main/java/dev/bennouli/unblocked/`:
 - `platform/`: the token in the Android Keystore, and whether there is a network
 - `ui/UnblockedApp.kt`: the screens on top of each other. The others in `ui/` are named after what they show
 - `ui/theme/Color.kt`: the colours
+- `ui/theme/Type.kt`: the font
 
 `ServerAddress.kt` is in `app/src/debug` and `app/src/release`.
 
@@ -57,6 +58,8 @@ In `app/src/main/java/dev/bennouli/unblocked/`:
 again when they change there.
 
 The icons are Material Symbols Rounded by Google (Apache License 2.0).
+The font is [Sunghyun Sans](https://cho.sh/mini/sans) 1.2.0 (SIL Open Font License 1.1); its licence is in
+`app/src/main/assets/licenses`.
 
 ## License
 

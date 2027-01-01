@@ -88,7 +88,7 @@ fun SignInScreen(session: AccountSession, again: Account? = null, onBack: (() ->
                 }
             },
         ) {
-            row("address", PaddingValues(16.dp)) {
+            row("address", PaddingValues(TextEdge)) {
                 val send = {
                     if (email.isNotBlank() && isPossible) {
                         email = email.trim()
@@ -147,7 +147,7 @@ fun CodeForm(
 
     Explanation(stringResource(R.string.code_sent, email))
     Card {
-        Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(TextEdge), Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(
                 code,
                 { code = it },
@@ -194,4 +194,4 @@ fun CodeForm(
 /** Text above a section that is no heading. */
 @Composable
 private fun Explanation(text: String) =
-    Text(text, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
+    Text(text, Modifier.padding(start = TextEdge, end = TextEdge, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)

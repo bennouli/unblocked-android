@@ -8,32 +8,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxDefaults
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -44,12 +38,12 @@ import dev.bennouli.unblocked.model.Goal
 import dev.bennouli.unblocked.model.GoalStatus
 import dev.bennouli.unblocked.model.GoalStore
 import dev.bennouli.unblocked.model.ReadyStep
+import dev.bennouli.unblocked.model.StepId
 import dev.bennouli.unblocked.model.status
 import dev.bennouli.unblocked.sync.AccountSession
 import dev.bennouli.unblocked.ui.theme.LocalUnblockedColors
-import kotlinx.coroutines.launch
 
-/** A field to start a new goal, what can be done now in any goal, and every goal. */
+/** A field to start a new goal, what is in progress and up next in any goal, and every goal. */
 @Composable
 fun HomeScreen(store: GoalStore, session: AccountSession, onOpenAccount: () -> Unit) {
     val state by store.state.collectAsStateWithLifecycle()
@@ -72,7 +66,7 @@ fun HomeScreen(store: GoalStore, session: AccountSession, onOpenAccount: () -> U
                     Banner(
                         R.drawable.ic_signed_out,
                         stringResource(R.string.session_ended_banner),
-                        Modifier.fillMaxWidth().clickable(onClick = onOpenAccount).padding(16.dp).testTag("sessionEnded"),
+                        Modifier.fillMaxWidth().clickable(onClick = onOpenAccount).padding(horizontal = TextEdge, vertical = 16.dp).testTag("sessionEnded"),
                         MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -98,17 +92,16 @@ fun HomeScreen(store: GoalStore, session: AccountSession, onOpenAccount: () -> U
             return@ListScreen
         }
 
-        val ready = state.readySteps
-        if (ready.isNotEmpty()) {
-            section("ready", header = { SectionHeader(stringResource(R.string.ready_steps_header)) }) {
-                for (item in ready) {
-                    val goal = state.goals.getValue(item.goalId)
-                    row("${item.goalId} ${item.step}") {
-                        ReadyStepRow(goal, item, isBeingDone = state.doingStep(goal) == item.step) { store.start(item) }
-                    }
-                }
+        // What one started first, then what one could pick next. A step is in one of them, never in both.
+        val delete = { item: ReadyStep ->
+            val goal = state.goals.getValue(item.goalId)
+            deleteOrAsk(goal.steps[item.step]?.text.orEmpty(), goal.otherStepsDeletedWith(item.step), { pendingDeletion = it }) {
+                // With nothing listed under it, the goal itself is something to do too.
+                if (item.step == goal.root) store.deleteGoal(item.goalId) else store.deleteStep(item.goalId, item.step)
             }
         }
+        stepSection("progress", R.string.steps_in_progress, R.string.continue_step, state.stepsInProgress, state.goals, store, delete)
+        stepSection("next", R.string.up_next, R.string.do_this_one, state.upNext, state.goals, store, delete)
 
         section("goals", header = { SectionHeader(stringResource(R.string.your_goals)) }) {
             for (id in ids) {
@@ -157,65 +150,73 @@ private fun NewGoalRow(onAdd: (String) -> Unit) {
     )
 }
 
-/** A step that can be done now, with its goal below it unless the step is the goal itself. */
-@Composable
-private fun ReadyStepRow(goal: Goal, item: ReadyStep, isBeingDone: Boolean, onStart: () -> Unit) {
-    RowWithButton(
-        text = {
-            Column(
-                Modifier.semantics(mergeDescendants = true) {}.testTag("readyStep"),
-                Arrangement.spacedBy(2.dp),
-            ) {
-                Text(goal.steps[item.step]?.text.orEmpty(), style = MaterialTheme.typography.bodyLarge)
-                if (item.step != goal.root) {
-                    Text(
-                        goal.title,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+/** Steps of every goal, each with its one button. Not there while there are none. */
+private fun LazyListScope.stepSection(
+    key: String,
+    title: Int,
+    button: Int,
+    steps: List<ReadyStep>,
+    goals: Map<String, Goal>,
+    store: GoalStore,
+    onDelete: (ReadyStep) -> Unit,
+) {
+    if (steps.isEmpty()) return
+    section(key, header = { SectionHeader(stringResource(title)) }) {
+        for (item in steps) {
+            row("${item.goalId} ${item.step}", PaddingValues()) {
+                StepRow(goals.getValue(item.goalId), item.step, stringResource(button), { store.open(item) }, { store.start(item) }) {
+                    onDelete(item)
                 }
             }
-        },
-        button = {
-            ReadyButton(
-                stringResource(if (isBeingDone) R.string.continue_step else R.string.do_this_one),
-                onStart,
-                Modifier.testTag("startReadyStepButton"),
-            )
-        },
-    )
+        }
+    }
+}
+
+/** A step with its goal below it, unless it is the goal itself. Tapping it opens it in the map; the button starts it. */
+@Composable
+private fun StepRow(goal: Goal, step: StepId, button: String, onOpen: () -> Unit, onStart: () -> Unit, onDelete: () -> Unit) {
+    val delete = stringResource(if (step == goal.root) R.string.delete_goal else R.string.delete)
+    SwipeAway(onDelete) {
+        RowWithButton(
+            Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(end = TextEdge),
+            text = {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpen)
+                        .swipeAction(delete, onDelete)
+                        .testTag("readyStep")
+                        .heightIn(min = 64.dp)
+                        .padding(start = TextEdge, top = 12.dp, bottom = 12.dp),
+                    Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                ) {
+                    Text(goal.steps[step]?.text.orEmpty(), style = MaterialTheme.typography.bodyLarge)
+                    if (step != goal.root) {
+                        Text(
+                            goal.title,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            },
+            button = { RowButton(button, onStart, "startReadyStepButton") },
+        )
+    }
 }
 
 @Composable
 private fun GoalRow(goal: Goal, now: Long, onOpen: () -> Unit, onDelete: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
-    // Not one that is saved: a goal that comes back with Undo would still be swiped away.
-    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
-    SwipeToDismissBox(
-        swipe,
-        backgroundContent = {
-            Box(
-                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
-                if (swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd,
-            ) { AppIcon(R.drawable.ic_delete, tint = MaterialTheme.colorScheme.onErrorContainer) }
-        },
-        onDismiss = {
-            onDelete()
-            // The row stays while a dialog asks, and if the answer is no.
-            scope.launch { swipe.reset() }
-        },
-    ) {
-        val delete = stringResource(R.string.delete_goal)
+    val delete = stringResource(R.string.delete_goal)
+    SwipeAway(onDelete) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .clickable(onClick = onOpen)
-                // What a swipe does, for those who can't swipe.
-                .semantics { customActions = listOf(CustomAccessibilityAction(delete) { onDelete(); true }) }
+                .swipeAction(delete, onDelete)
                 .testTag("goalRow")
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = TextEdge, vertical = 14.dp),
             Arrangement.spacedBy(14.dp),
             Alignment.CenterVertically,
         ) {

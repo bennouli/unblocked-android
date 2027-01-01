@@ -9,6 +9,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 @Composable
 fun UnblockedTheme(isDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalUnblockedColors provides if (isDark) DarkUnblockedColors else LightUnblockedColors) {
-        MaterialTheme(colorScheme = if (isDark) DarkColors else LightColors, content = content)
+        MaterialTheme(
+            colorScheme = if (isDark) DarkColors else LightColors,
+            typography = UnblockedTypography,
+            content = content,
+        )
     }
 }

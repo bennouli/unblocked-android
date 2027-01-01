@@ -79,5 +79,6 @@ private fun text(note: Note, resources: Resources, times: TimeText): String = wh
     is Note.Accepted -> resources.getString(R.string.note_accepted, note.text)
     is Note.Postponed -> resources.getString(R.string.note_postponed, times.of(note.until, TimeStyle.Full), note.text)
     is Note.Deleted -> resources.getString(R.string.note_deleted, note.text)
+    is Note.NotInTheWay -> resources.getString(R.string.note_not_in_the_way, note.above, note.text)
     is Note.DeletedElsewhere -> resources.getString(R.string.note_deleted_elsewhere, note.text)
 }

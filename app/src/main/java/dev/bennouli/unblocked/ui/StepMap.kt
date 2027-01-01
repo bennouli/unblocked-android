@@ -108,9 +108,11 @@ fun StepMap(
     val lines = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLowest)
     BoxWithConstraints(modifier.fillMaxWidth().testTag("map")) {
         val viewport = maxWidth
-        // A wide map starts at the step being asked about, or the goal.
+        // A wide map starts at the picked step, or the goal.
         val start = with(density) { layout.startOffset(current ?: goal.root, viewport.value.toDouble()).dp.roundToPx() }
         val scroll = rememberScrollState(start)
+        // The picked step stays in sight, also when it was picked in the card or when the map grows.
+        LaunchedEffect(start) { if (scroll.value != start) scroll.animateScrollTo(start) }
         // Sizes its steps itself, because a map of the largest goals is too large to be given a size from outside.
         Layout(
             content = {
@@ -179,7 +181,8 @@ private fun StepNode(
     val step = goal.steps[id] ?: return
     val state = goal.state(id, now)
     val isUnattainable = goal.isUnattainable(id)
-    val isOutOfTheWay = state == StepState.Done || state == StepState.Cleared
+    // A cleared step is out of the way too, but it still waits to be accepted, so it looks open until then.
+    val isOutOfTheWay = state == StepState.Done
     val isReady = state == StepState.Ready
     val colors = LocalUnblockedColors.current
     val scheme = MaterialTheme.colorScheme
@@ -191,7 +194,7 @@ private fun StepNode(
         isReady -> colors.ready
         else -> null
     }
-    // What is out of the way steps back into the card. Accepted and cleared unattainable steps keep their colour in the outline.
+    // What is out of the way steps back into the card. Accepted steps keep their colour in the outline.
     val fill by animateColorAsState(signal ?: if (isOutOfTheWay) scheme.surfaceContainerLowest else scheme.surfaceContainerHighest)
     val border = when {
         isUnattainable && isOutOfTheWay -> colors.unattainable
@@ -276,7 +279,7 @@ private fun StepCaption.mapText(now: Long): String = when (this) {
     else -> text()
 }
 
-/** The icon of a state, the same on the map and in the pill above the question. */
+/** The icon of a state, the same on the map and in the card. */
 @get:DrawableRes
 val StepCaption.icon: Int
     get() = when (this) {

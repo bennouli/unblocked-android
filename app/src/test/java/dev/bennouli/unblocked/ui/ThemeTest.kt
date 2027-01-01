@@ -10,7 +10,10 @@ import dev.bennouli.unblocked.ui.theme.DarkColors
 import dev.bennouli.unblocked.ui.theme.DarkUnblockedColors
 import dev.bennouli.unblocked.ui.theme.LightColors
 import dev.bennouli.unblocked.ui.theme.LightUnblockedColors
+import dev.bennouli.unblocked.ui.theme.ReadyCard
+import dev.bennouli.unblocked.ui.theme.UnattainableCard
 import dev.bennouli.unblocked.ui.theme.UnblockedColors
+import dev.bennouli.unblocked.ui.theme.plainCard
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.test.Test
@@ -52,7 +55,13 @@ class ThemeTest {
             "step" to m.surfaceContainerHighest,
         )
         val inks = mapOf("text" to m.onSurface, "muted" to m.onSurfaceVariant, "accent" to m.primary, "error" to m.error)
-        return grounds.flatMap { (g, ground) -> inks.map { (i, ink) -> "$i on $g" to (ink to ground) } }.toMap() + mapOf(
+        val cards = mapOf("plain" to plainCard(m), "ready" to ReadyCard, "unattainable" to UnattainableCard).flatMap { (name, card) ->
+            val onCard = mapOf("text" to card.ink, "muted" to card.muted, "link" to card.link)
+            listOf("card" to card.ground, "box" to card.box, "field" to card.field)
+                .flatMap { (place, ground) -> onCard.map { (i, ink) -> "$i on the $place of the $name card" to (ink to ground) } } +
+                ("button of the $name card" to (card.onAction to card.action))
+        }
+        return cards.toMap() + grounds.flatMap { (g, ground) -> inks.map { (i, ink) -> "$i on $g" to (ink to ground) } }.toMap() + mapOf(
             "ready" to (own.onSignal.copy(alpha = 0.8f) to own.ready),
             "unattainable" to (own.onSignal.copy(alpha = 0.8f) to own.unattainable),
             "focus" to (own.focusInk to own.focusBackground),

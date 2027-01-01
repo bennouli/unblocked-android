@@ -17,6 +17,7 @@
     <string name="note_accepted">Accepted: %1$s.</string>
     <string name="note_postponed">Back on %1$s: %2$s.</string>
     <string name="note_deleted">Deleted: %1$s.</string>
+    <string name="note_not_in_the_way">No longer in the way of %1$s: %2$s.</string>
     <string name="note_deleted_elsewhere">“%1$s” was deleted on another device.</string>
 
     <!-- Home -->
@@ -25,34 +26,29 @@
     <string name="start">Start</string>
     <string name="example">Example</string>
     <string name="example_explanation">Each arrow points to what is in the way. Yellow steps have nothing in the way. Purple steps with a raised hand are things you can\'t simply do, like a fear, and they never block the step above them.</string>
-    <string name="ready_steps_header">You can do these now</string>
+    <string name="steps_in_progress">In progress</string>
+    <string name="up_next">Up next</string>
     <string name="continue_step">Continue</string>
     <string name="your_goals">Your goals</string>
     <string tools:ignore="PluralsCandidate" name="ready_count">%1$d ready</string>
     <string name="session_ended_banner">Your sign-in has ended. Sign in again to sync your goals.</string>
 
     <!-- A goal -->
-    <string name="headline_done">Done: %1$s</string>
-    <string name="headline_pick_one">Pick one and do only that</string>
-    <string name="headline_nothing_to_do">Nothing to do right now</string>
-    <string name="ready_to_do">Ready to do</string>
-    <string name="later">Later</string>
-    <string name="do_it_now">Do it now</string>
+    <string name="doing_now">Doing now</string>
     <string name="map">Map</string>
     <string name="stuck_counts">When you got stuck on a step: something was in the way %1$d×, you just couldn\'t start %2$d×.</string>
 
-    <!-- The question about a step -->
-    <string name="question">What\'s stopping you from\n%1$s?</string>
-    <string name="question_unattainable">What could you do about\n%1$s?</string>
+    <!-- The card of a step -->
+    <string name="question">What\'s stopping you?</string>
+    <string name="question_unattainable">What could you do about it?</string>
+    <string name="question_more">Something in the way after all?</string>
+    <string name="question_more_unattainable">Something you could do after all?</string>
+    <string name="step_above">In the way of: %1$s</string>
     <string name="explain_cant_act">Nothing you could do about it? It blocks nothing, so accept it once you are over it.</string>
     <string name="explain_cleared">Everything you could do about it is done. Accept it to put it behind you.</string>
-    <string name="hint">A task, a missing answer, a fear. Anything counts.</string>
-    <string name="hint_unattainable">A small step, someone to ask, a way around it. Anything counts.</string>
     <string name="add">Add</string>
-    <string name="add_placeholder">What is in the way?</string>
-    <string name="add_placeholder_unattainable">Something you could do about it</string>
-    <string name="add_more_placeholder">Something in the way after all?</string>
-    <string name="add_more_placeholder_unattainable">Something you could do after all?</string>
+    <string name="add_placeholder">A task, a missing answer, a fear</string>
+    <string name="add_placeholder_unattainable">A small step, a way around it</string>
     <string name="link">Pick one already on the map</string>
     <string name="open_blocker">Open what is in the way of it</string>
     <string name="remove_blocker">Remove</string>
@@ -68,6 +64,7 @@
     <string name="mark_unattainable">Mark as unattainable</string>
     <string name="mark_attainable">Something I can do after all</string>
     <string name="unattainable_explanation">A fear or anything you can\'t simply do. It never blocks the step above it.</string>
+    <string name="stop_blocking">Not in the way of…</string>
     <string name="rename">Rename</string>
     <string name="rename_field">Text</string>
     <string name="save">Save</string>

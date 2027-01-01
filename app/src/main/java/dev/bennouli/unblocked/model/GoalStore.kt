@@ -14,8 +14,11 @@ enum class SaveProblem {
     NotSaved,
 }
 
-/** Where the user is: at home, at a goal, or at the question about one of its steps. */
-data class Place(val goalId: String? = null, val focus: StepId? = null)
+/**
+ * Where the user is: at home, at a goal, or at one of its steps.
+ * @param isFocusing the step being done is on screen instead. Only after it was started or continued, never from opening its goal.
+ */
+data class Place(val goalId: String? = null, val focus: StepId? = null, val isFocusing: Boolean = false)
 
 /** What a change did, to say in a word. */
 sealed interface Note {
@@ -24,6 +27,7 @@ sealed interface Note {
     data class Accepted(val text: String) : Note
     data class Postponed(val text: String, val until: Long) : Note
     data class Deleted(val text: String) : Note
+    data class NotInTheWay(val text: String, val above: String) : Note
     data class DeletedElsewhere(val text: String) : Note
 }
 
@@ -48,7 +52,7 @@ data class GoalsState(
     /** What to show as being done, when a change from another device would say something else. */
     private val held: Held? = null,
 ) {
-    /** The step on screen as the only thing, or none. */
+    /** The step being done, or none. */
     data class Held(val step: StepId?)
 
     val currentGoal: Goal? get() = goals[place.goalId]
@@ -61,19 +65,24 @@ data class GoalsState(
     val readySteps: List<ReadyStep>
         get() = goalIdsByRecency.flatMap { id -> goals.getValue(id).readySteps(now).map { ReadyStep(id, it) } }
 
+    /** The step being done in each goal that has one, the goals in the order of the list. */
+    val stepsInProgress: List<ReadyStep>
+        get() = goalIdsByRecency.mapNotNull { id -> doingStep(goals.getValue(id))?.let { ReadyStep(id, it) } }
+
+    /** What can be done now and isn't being done already: the steps to pick from next. */
+    val upNext: List<ReadyStep> get() = readySteps - stepsInProgress.toSet()
+
     /** When the next postponed step comes back. */
     val nextWake: Long?
         get() = goals.values.mapNotNull { goal -> goal.waitingSteps(now).firstNotNullOfOrNull { goal.steps[it]?.notBefore } }.minOrNull()
 
-    /** The step of the open goal to ask about, if any. */
-    fun currentStep(goal: Goal): StepId? {
-        if (place.focus != null && place.focus in goal.steps) return place.focus
-        // A goal with nothing listed under it yet still needs its first question, unless it was put off until later.
-        val isNew = goal.steps[goal.root]?.blockers?.isEmpty() == true && goal.state(goal.root, now) == StepState.Ready
-        return goal.root.takeIf { isNew }
-    }
+    /** The step picked in the open goal. With none picked, that is the goal itself. */
+    fun pickedStep(goal: Goal): StepId = place.focus?.takeIf { it in goal.steps } ?: goal.root
 
-    /** The step to show as the only thing, if any. */
+    /** The step being done, while it is the one on screen: after starting or continuing it, or when it is picked. */
+    fun focusedStep(goal: Goal): StepId? = doingStep(goal)?.takeIf { place.isFocusing || it == pickedStep(goal) }
+
+    /** The step being done, if any. */
     fun doingStep(goal: Goal): StepId? {
         val live = goal.liveSteps().toSet()
         fun shown(step: StepId?) = step?.takeIf { it in live && !goal.isUnattainable(it) }
@@ -109,7 +118,7 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
 
     /**
      * Takes over the goals as they are after a sync. The user stays at the step they see; only if it is gone they get to
-     * what the goal is at now, and if the goal is gone, home.
+     * the goal itself, and if the goal is gone, home.
      * @param moved goals that have another id now
      */
     fun adopt(goals: Map<String, Goal>, moved: Map<String, String> = emptyMap()) {
@@ -127,14 +136,7 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
                 held = null,
             )
             isSame(before, after) -> new
-            else -> {
-                val doing = old.doingStep(before)
-                val asked = old.currentStep(before)
-                new.copy(
-                    place = if (doing == null && asked != null) place.copy(focus = asked) else place,
-                    held = GoalsState.Held(doing),
-                )
-            }
+            else -> new.copy(held = GoalsState.Held(old.doingStep(before)))
         }
     }
 
@@ -153,8 +155,24 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
 
     fun goHome() = moveTo(Place())
 
+    /** A step being done goes on in the background, to continue later. */
     fun pickStep(id: StepId) {
-        current = current.copy(place = current.place.copy(focus = id), wantsKeyboard = false, now = clock())
+        current = current.copy(
+            place = current.place.copy(focus = id, isFocusing = false),
+            wantsKeyboard = false,
+            now = clock(),
+        )
+    }
+
+    /** Opens the step's goal at that step, to see it in its map. */
+    fun open(ready: ReadyStep) {
+        if (current.goals[ready.goalId]?.steps?.contains(ready.step) == true) moveTo(Place(ready.goalId, ready.step))
+    }
+
+    /** Back to the step being done. */
+    fun continueDoing() {
+        if (current.currentGoal?.let(current::doingStep) == null) return
+        current = current.copy(place = current.place.copy(isFocusing = true), wantsKeyboard = false, now = clock())
     }
 
     /** Back to where the user was before the system ended the app, as far as that is still there. */
@@ -212,10 +230,22 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
         }
     }
 
-    fun removeBlocker(id: StepId, blocker: StepId) = edit(id) {
-        note = Note.Deleted(goal.steps[blocker]?.text.orEmpty())
-        goal = goal.withoutBlocker(id, blocker)
-        focus = id
+    fun removeBlocker(id: StepId, blocker: StepId) {
+        if (current.currentGoal?.steps?.get(id)?.blockers?.contains(blocker) != true) return
+        edit(id) {
+            note = Note.Deleted(text(blocker))
+            goal = goal.withoutBlocker(id, blocker)
+            focus = id
+        }
+    }
+
+    /** Takes one arrow off the map: [id] is no longer in the way of [above], and stays if it is in the way of another step. */
+    fun stopBlocking(id: StepId, above: StepId) {
+        if (current.currentGoal?.steps?.get(above)?.blockers?.contains(id) != true) return
+        edit(above) {
+            note = Note.NotInTheWay(text(id), text(above))
+            goal = goal.withoutBlocker(above, id)
+        }
     }
 
     fun rename(id: StepId, text: String) {
@@ -223,14 +253,18 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
         edit(id) { step(id) { it.copy(text = name) } }
     }
 
-    fun deleteStep(id: StepId) {
+    /** Of any goal, without opening it. */
+    fun deleteStep(goalId: String, id: StepId) {
+        val goal = current.goals[goalId] ?: return
         // The root is the goal itself; it goes with deleteGoal.
-        if (current.currentGoal?.root == id) return
-        edit(id) {
-            note = Note.Deleted(text(id))
-            goal = goal.withoutStep(id)
-            focus = null
-        }
+        if (goal.root == id || id !in goal.steps) return
+        val place = current.place
+        commit(
+            goalId,
+            goal.withoutStep(id),
+            if (place.goalId == goalId && place.focus == id) place.copy(focus = null) else place,
+            Note.Deleted(goal.steps.getValue(id).text),
+        )
     }
 
     fun finish(id: StepId) {
@@ -253,9 +287,9 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
         edit(id) {
             val readyBefore = goal.readySteps(now).toSet()
             step(id) { it.copy(isDone = true) }
-            goal = goal.copy(doing = null)
-            changesDoing = true
-            focus = null
+            stopDoing(id)
+            // On to the step above, which just got closer, rather than back to the goal.
+            focus = goal.stepsBlockedBy(id).firstOrNull()
             note = noteOf(text(id), (goal.readySteps(now) - readyBefore).map(::text))
         }
     }
@@ -271,7 +305,7 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
 
     fun reopen(id: StepId) = edit(id) {
         step(id) { it.copy(isDone = false) }
-        focus = null
+        focus = id
     }
 
     /** False when that time isn't in the future. */
@@ -280,9 +314,8 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
         if (time <= clock() || goal == null || id !in goal.steps || goal.isUnattainable(id)) return false
         edit(id) {
             step(id) { it.copy(notBefore = time) }
-            this.goal = this.goal.copy(doing = null)
-            changesDoing = true
-            focus = null
+            stopDoing(id)
+            focus = id
             note = Note.Postponed(text(id), time)
         }
         return true
@@ -297,28 +330,24 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
             goal = goal.copy(doing = id)
             changesDoing = true
             focus = null
+            isFocusing = true
         }
     }
 
-    /** Opens the step's goal with the step as the only thing on screen. */
+    /** Opens the step's goal with the step being done. */
     fun start(ready: ReadyStep) {
         val goal = current.goals[ready.goalId] ?: return
         openGoal(ready.goalId)
         // Already being done: going back to it changes nothing.
-        if (current.doingStep(goal) != ready.step) start(ready.step)
-    }
-
-    fun putBack() {
-        edit(current.currentGoal?.root ?: return) {
-            goal = goal.copy(doing = null)
-            changesDoing = true
-        }
+        if (current.doingStep(goal) == ready.step) continueDoing() else start(ready.step)
     }
 
     fun hitBlocker(id: StepId) = edit(id) {
-        goal = goal.copy(doing = null, stuckOnBlocker = goal.stuckOnBlocker + 1)
-        changesDoing = true
+        goal = goal.copy(stuckOnBlocker = goal.stuckOnBlocker + 1)
+        stopDoing(id)
         focus = id
+        // Naming what is in the way comes next.
+        wantsKeyboard = true
     }
 
     fun startSmaller(id: StepId, text: String) {
@@ -333,6 +362,7 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
             )
             step(id) { it.copy(blockers = it.blockers + smaller) }
             changesDoing = true
+            isFocusing = true
         }
     }
 
@@ -345,13 +375,25 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
     // ---- Applying changes
 
     /** What one change does to the open goal and to the view. */
-    private class Change(var goal: Goal, var focus: StepId?, val now: Long) {
+    private class Change(var goal: Goal, place: Place, private val shownDoing: StepId?, val now: Long) {
+        var focus = place.focus
+        var isFocusing = place.isFocusing
+        var wantsKeyboard = false
+
         /** Starts, stops or finishes a step, so what another device started no longer waits. */
         var changesDoing = false
         var note: Note? = null
 
         fun step(id: StepId, change: (Step) -> Step) {
             goal = goal.withStep(id, change)
+        }
+
+        /** Only if it is [id] that is being done: another step goes on in the background. */
+        fun stopDoing(id: StepId) {
+            if (id != shownDoing && id != goal.doing) return
+            goal = goal.copy(doing = null)
+            changesDoing = true
+            isFocusing = false
         }
 
         fun text(id: StepId) = goal.steps[id]?.text.orEmpty()
@@ -363,8 +405,15 @@ class GoalStore(private val storage: GoalStorage, private val clock: () -> Long)
         val goalId = state.place.goalId ?: return
         val goal = state.currentGoal ?: return
         if (id !in goal.steps) return
-        val change = Change(goal, state.place.focus, clock()).apply(body)
-        commit(goalId, change.goal, state.place.copy(focus = change.focus), change.note, changesDoing = change.changesDoing)
+        val change = Change(goal, state.place, state.doingStep(goal), clock()).apply(body)
+        commit(
+            goalId,
+            change.goal,
+            Place(goalId, change.focus, change.isFocusing),
+            change.note,
+            change.wantsKeyboard,
+            change.changesDoing,
+        )
     }
 
     /** Applies one change and saves it. One with a note can be undone. */

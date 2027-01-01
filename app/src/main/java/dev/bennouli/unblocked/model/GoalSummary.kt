@@ -14,9 +14,6 @@ sealed interface GoalStatus {
     data object Open : GoalStatus
 }
 
-/** What the goal screen says when there is no question to answer. */
-enum class GoalHeadline { Done, PickOne, NothingToDo }
-
 /** The line under a step on the map. */
 sealed interface StepCaption {
     data object Ready : StepCaption
@@ -43,12 +40,6 @@ fun Goal.status(now: Long): GoalStatus {
     if (ready > 0) return GoalStatus.Ready(ready)
     val next = waitingSteps(now).firstNotNullOfOrNull { steps[it]?.notBefore }
     return if (next != null) GoalStatus.Waiting(next) else GoalStatus.Open
-}
-
-fun Goal.headline(now: Long): GoalHeadline = when {
-    isDone -> GoalHeadline.Done
-    readySteps(now).isNotEmpty() -> GoalHeadline.PickOne
-    else -> GoalHeadline.NothingToDo
 }
 
 fun Goal.caption(id: StepId, now: Long): StepCaption = when (state(id, now)) {

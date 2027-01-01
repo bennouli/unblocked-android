@@ -227,13 +227,13 @@ fun SmallerStepSheet(text: String, onStart: (String) -> Unit, onClose: () -> Uni
     }
 }
 
-/** The steps on the map that can be linked. There can be hundreds, too many for a menu. */
+/** Picks one of these steps. There can be hundreds, too many for a menu. */
 @Composable
-fun LinkSheet(goal: Goal, steps: List<StepId>, onPick: (StepId) -> Unit, onClose: () -> Unit) = Sheet(onClose) { close ->
+fun StepSheet(title: String, goal: Goal, steps: List<StepId>, onPick: (StepId) -> Unit, onClose: () -> Unit) = Sheet(onClose) { close ->
     LazyColumn(contentPadding = SheetPadding, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item {
             Text(
-                stringResource(R.string.link),
+                title,
                 Modifier.padding(bottom = 12.dp),
                 style = MaterialTheme.typography.headlineSmall,
             )
@@ -246,7 +246,7 @@ fun LinkSheet(goal: Goal, steps: List<StepId>, onPick: (StepId) -> Unit, onClose
                 ActionRow(null, goal.steps[id]?.text.orEmpty(), {
                     onPick(id)
                     close()
-                }, Modifier.testTag("linkItem"), color = MaterialTheme.colorScheme.onSurface)
+                }, Modifier.testTag("stepItem"), color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }

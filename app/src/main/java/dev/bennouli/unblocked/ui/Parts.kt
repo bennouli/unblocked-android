@@ -1,11 +1,13 @@
 package dev.bennouli.unblocked.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -23,10 +25,20 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +48,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -46,7 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.bennouli.unblocked.R
 import dev.bennouli.unblocked.model.SaveProblem
+import dev.bennouli.unblocked.model.StepCaption
 import dev.bennouli.unblocked.ui.theme.LocalUnblockedColors
+import kotlinx.coroutines.launch
 
 /** Wider than this, lines get too long to read. */
 val ContentWidth = 640.dp
@@ -81,7 +97,21 @@ class SectionScope(private val rows: MutableList<Row> = mutableListOf()) {
     internal fun rows(): List<Row> = rows
 }
 
-val RowPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+/**
+ * From the edge of a card to what is in it. Headers and footers outside a card have it too, so that everything on a screen
+ * starts on the same line.
+ */
+val TextEdge = 20.dp
+
+private val CardCorner = 26.dp
+
+/** From the edge of a card to a box that fills its corners. Buttons are further in, at [TextEdge]. */
+val BoxInset = 8.dp
+
+/** For a box [BoxInset] away from the edge of a card. This close, its curve has to run parallel to the card's. */
+val BoxShape: Shape = RoundedCornerShape(CardCorner - BoxInset)
+
+val RowPadding = PaddingValues(horizontal = TextEdge, vertical = 12.dp)
 
 fun LazyListScope.section(
     key: String,
@@ -115,6 +145,10 @@ private fun InContentWidth(modifier: Modifier = Modifier, content: @Composable (
     }
 }
 
+/** A piece of a list that is no section, as wide as one. */
+fun LazyListScope.single(key: String, content: @Composable () -> Unit) =
+    item(key) { InContentWidth(Modifier.animateItem().padding(bottom = 20.dp)) { content() } }
+
 /** A section of one row, outside a list. */
 @Composable
 fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Surface(
@@ -127,10 +161,9 @@ fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Surfa
 fun Modifier.contentWidth(): Modifier = widthIn(max = ContentWidth).fillMaxWidth()
 
 fun rowShape(isFirst: Boolean, isLast: Boolean): Shape {
-    val outer = 20.dp
     val inner = 4.dp
-    val top = if (isFirst) outer else inner
-    val bottom = if (isLast) outer else inner
+    val top = if (isFirst) CardCorner else inner
+    val bottom = if (isLast) CardCorner else inner
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
@@ -138,7 +171,7 @@ fun rowShape(isFirst: Boolean, isLast: Boolean): Shape {
 fun SectionHeader(text: String) {
     Text(
         text,
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() },
+        Modifier.padding(start = TextEdge, end = TextEdge, bottom = 8.dp).semantics { heading() },
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.titleSmall,
     )
@@ -148,7 +181,7 @@ fun SectionHeader(text: String) {
 fun SectionFooter(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
         text,
-        modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        modifier.padding(start = TextEdge, end = TextEdge, top = 8.dp),
         color = color,
         style = MaterialTheme.typography.bodySmall,
     )
@@ -172,6 +205,38 @@ fun RowWithButton(modifier: Modifier = Modifier, text: @Composable () -> Unit, b
 
 private const val LARGE_TEXT = 1.4f
 
+/** A row that is deleted or removed by swiping it away. Its text needs a [swipeAction], for those who can't swipe. */
+@Composable
+fun SwipeAway(onSwipe: () -> Unit, content: @Composable () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    // Not one that is saved: a row that comes back with Undo would still be swiped away.
+    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    val currentOnSwipe by rememberUpdatedState(onSwipe)
+    // Always the same one: the box calls a new one again for the same swipe, as long as the row is on its way out.
+    val dismiss: (SwipeToDismissBoxValue) -> Unit = remember {
+        {
+            currentOnSwipe()
+            // The row stays while a dialog asks, and if the answer is no.
+            scope.launch { swipe.reset() }
+        }
+    }
+    SwipeToDismissBox(
+        swipe,
+        backgroundContent = {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
+                if (swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd,
+            ) { AppIcon(R.drawable.ic_delete, tint = MaterialTheme.colorScheme.onErrorContainer) }
+        },
+        onDismiss = dismiss,
+    ) { content() }
+}
+
+/** What a swipe on [SwipeAway] does, on the part of the row that a screen reader stops at. */
+fun Modifier.swipeAction(action: String, onSwipe: () -> Unit): Modifier =
+    semantics { customActions = listOf(CustomAccessibilityAction(action) { onSwipe(); true }) }
+
 // ---- Buttons and fields
 
 /** The yellow button: the main action, or starting a step. */
@@ -186,6 +251,13 @@ fun ReadyButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     ) {
         Text(text)
     }
+}
+
+/** The yellow button of a row whose text reaches to the edges. Large text puts it below that text, in line with it. */
+@Composable
+fun RowButton(text: String, onClick: () -> Unit, tag: String, edge: Dp = TextEdge) {
+    val isBelow = LocalDensity.current.fontScale >= LARGE_TEXT
+    ReadyButton(text, onClick, (if (isBelow) Modifier.padding(start = edge, bottom = 12.dp) else Modifier).testTag(tag))
 }
 
 /** The one main action of a screen, over its whole width. */
@@ -211,6 +283,7 @@ fun LineField(
     imeAction: ImeAction,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
+    colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
 ) {
     OutlinedTextField(
         value,
@@ -224,6 +297,7 @@ fun LineField(
         keyboardActions = KeyboardActions { onSubmit() },
         maxLines = 4,
         shape = MaterialTheme.shapes.medium,
+        colors = colors,
     )
 }
 
@@ -241,13 +315,13 @@ fun Pill(color: Color, contentColor: Color, modifier: Modifier = Modifier, conte
     }
 }
 
-/** Marks an unattainable step in a list, in the colour it has on the map. */
+/** The state of an unattainable step in a list, in the colour it has on the map. */
 @Composable
-fun UnattainableBadge() {
+fun UnattainableBadge(caption: StepCaption) {
     val colors = LocalUnblockedColors.current
     Pill(colors.unattainable, colors.onSignal) {
         AppIcon(R.drawable.ic_unattainable, size = textSize(14.dp))
-        Text(stringResource(R.string.unattainable), style = MaterialTheme.typography.labelMedium)
+        Text(caption.text(), style = MaterialTheme.typography.labelMedium)
     }
 }
 

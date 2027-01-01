@@ -33,20 +33,6 @@ class GoalSummaryTest {
     }
 
     @Test
-    fun `the headline when there is no question`() {
-        val waiting = step(notBefore = NOW + 60)
-        val cases = mapOf(
-            "a done goal" to (goal("goal" to step(isDone = true)) to GoalHeadline.Done),
-            "a ready step" to (goal("goal" to step("a"), "a" to step()) to GoalHeadline.PickOne),
-            "only waiting steps" to (goal("goal" to step("a"), "a" to waiting) to GoalHeadline.NothingToDo),
-            "only a step you can't act on" to (goal("goal" to step("a"), "a" to unattainable()) to GoalHeadline.PickOne),
-            "a waiting step besides one you can't act on" to
-                (goal("goal" to step("a", "b"), "a" to unattainable(), "b" to waiting) to GoalHeadline.NothingToDo),
-        )
-        for ((name, case) in cases) assertEquals(case.second, case.first.headline(NOW), name)
-    }
-
-    @Test
     fun `the caption on the map`() {
         val cases = mapOf(
             "nothing listed" to (step() to StepCaption.Ready),

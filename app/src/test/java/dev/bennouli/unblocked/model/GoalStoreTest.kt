@@ -36,7 +36,8 @@ class GoalStoreTest {
     private val GoalStore.goal get() = assertNotNull(state.value.currentGoal)
     private val GoalStore.note get() = state.value.message?.note
     private val GoalStore.focus get() = state.value.place.focus
-    private val GoalStore.asked get() = state.value.currentStep(goal)
+    private val GoalStore.picked get() = state.value.pickedStep(goal)
+    private val GoalStore.focused get() = state.value.focusedStep(goal)
     private val GoalStore.doing get() = state.value.doingStep(goal)
     private val GoalStore.readyTexts get() = goal.readySteps(state.value.now).map { goal.steps.getValue(it).text }
     private fun GoalStore.stateOf(id: StepId) = goal.state(id, state.value.now)
@@ -44,11 +45,11 @@ class GoalStoreTest {
     // ---- Goals
 
     @Test
-    fun `adding a goal opens it and asks about it`() {
+    fun `adding a goal opens it and raises the keyboard`() {
         val store = store()
         store.addGoal("  Move house ")
         assertEquals("Move house", store.goal.title)
-        assertEquals(store.goal.root, store.asked)
+        assertEquals(store.goal.root, store.picked)
         assertTrue(store.state.value.wantsKeyboard)
         assertEquals(store.goal, storage.saved.values.single())
         assertNull(store.state.value.saveProblem)
@@ -70,13 +71,13 @@ class GoalStoreTest {
     }
 
     @Test
-    fun `a goal with nothing listed asks again when it is opened, without the keyboard`() {
+    fun `opening a goal shows the goal itself, without the keyboard`() {
         val store = store()
         store.addGoal("Move house")
         val id = assertNotNull(store.state.value.place.goalId)
         store.goHome()
         store.openGoal(id)
-        assertEquals(store.goal.root, store.asked)
+        assertEquals(store.goal.root, store.picked)
         assertFalse(store.state.value.wantsKeyboard)
     }
 
@@ -149,9 +150,26 @@ class GoalStoreTest {
         assertEquals(setOf("invoice", "fear", "draft"), store.goal.steps.keys)
         assertEquals("invoice", store.focus)
         assertEquals(Note.Deleted("I don't know my hours"), store.note)
+        store.removeBlocker("invoice", "hours")
+        assertEquals(1, storage.saveCount)
         store.undo()
         assertEquals(Fixtures.ready(), store.goal)
         assertEquals(Fixtures.ready(), storage.saved["g"])
+    }
+
+    @Test
+    fun `a step in the way of two can stop blocking one of them`() {
+        val store = store("g" to Fixtures.everyState())
+        store.pickStep("export")
+        store.stopBlocking("export", "invoice")
+        assertEquals(0, storage.saveCount)
+        store.stopBlocking("export", "fear")
+        assertEquals(listOf("draft"), store.goal.steps["fear"]?.blockers)
+        assertEquals(listOf("hours"), store.goal.stepsBlockedBy("export"))
+        assertEquals("export", store.focus)
+        assertEquals(Note.NotInTheWay("Export the time tracker", "Scared of what the client says"), store.note)
+        store.undo()
+        assertEquals(Fixtures.everyState(), store.goal)
     }
 
     @Test
@@ -167,22 +185,25 @@ class GoalStoreTest {
     // ---- Steps
 
     @Test
-    fun `without a picked step only a goal with nothing listed asks its question`() {
-        val store = store("new" to Fixtures.new(), "ready" to Fixtures.ready())
-        assertEquals("invoice", store.asked)
-        store.openGoal("ready")
-        assertNull(store.asked)
-        store.pickStep("draft")
-        assertEquals("draft", store.asked)
-        store.openGoal("ready")
-        assertNull(store.asked)
+    fun `ticking a step off leads to the step above it`() {
+        val store = store("g" to Fixtures.ready(doing = "export"))
+        store.continueDoing()
+        store.finish("export")
+        assertEquals("hours", store.picked)
+        assertNull(store.focused)
+        store.finish("hours")
+        assertEquals("invoice", store.picked)
     }
 
     @Test
-    fun `a new goal that was put off does not ask`() {
-        val store = store("g" to Fixtures.new())
-        assertTrue(store.setTime("invoice", NOW + HOUR))
-        assertNull(store.asked)
+    fun `what happens to another step leaves the one being done alone`() {
+        for (change in listOf<GoalStore.() -> Unit>({ finish("draft") }, { setTime("draft", now + 1) }, { hitBlocker("draft") })) {
+            val store = store("g" to Fixtures.ready(doing = "export"))
+            store.pickStep("draft")
+            store.change()
+            assertEquals("export", store.doing)
+            assertNull(store.focused)
+        }
     }
 
     @Test
@@ -200,13 +221,15 @@ class GoalStoreTest {
     fun `deleting a step frees what it blocked, and Undo leads back to it`() {
         val store = store("g" to Fixtures.ready())
         store.pickStep("export")
-        store.deleteStep("export")
-        assertNull(store.asked)
+        store.deleteStep("g", "export")
+        assertEquals("invoice", store.picked)
         assertTrue("I don't know my hours" in store.readyTexts)
         assertEquals(Note.Deleted("Export the time tracker"), store.note)
         store.undo()
-        assertEquals("export", store.asked)
-        store.deleteStep("invoice")
+        assertEquals("export", store.picked)
+        store.deleteStep("g", "invoice")
+        store.deleteStep("g", "gone")
+        store.deleteStep("gone", "export")
         assertEquals(Fixtures.ready(), store.goal)
     }
 
@@ -234,11 +257,12 @@ class GoalStoreTest {
     @Test
     fun `undoing a finished step leads back to doing it`() {
         val store = store("g" to Fixtures.ready(doing = "export"))
+        store.continueDoing()
         now += HOUR
         store.finish("export")
         store.goHome()
         store.undo()
-        assertEquals("export", store.doing)
+        assertEquals("export", store.focused)
         assertEquals(Fixtures.ready(doing = "export"), storage.saved["g"])
         assertNull(store.state.value.message)
         store.undo()
@@ -280,14 +304,16 @@ class GoalStoreTest {
         store.pickStep("address")
         store.reopen("address")
         assertEquals(StepState.Ready, store.stateOf("address"))
-        assertNull(store.asked)
+        assertEquals("address", store.picked)
     }
 
     @Test
     fun `starting smaller does a smaller step first`() {
         val store = store("g" to Fixtures.ready(doing = "export"))
+        // Picked on the map, and not only continued: the smaller step takes its place on screen all the same.
+        store.pickStep("export")
         store.startSmaller("export", "Open the time tracker")
-        val smaller = assertNotNull(store.doing)
+        val smaller = assertNotNull(store.focused)
         assertEquals("Open the time tracker", store.goal.steps[smaller]?.text)
         assertEquals(listOf(smaller), store.goal.steps["export"]?.blockers)
         assertEquals(1, store.goal.stuckOnStarting)
@@ -299,16 +325,17 @@ class GoalStoreTest {
     fun `something in the way asks about the step again`() {
         val store = store("g" to Fixtures.ready(doing = "export"))
         store.hitBlocker("export")
-        assertEquals("export", store.asked)
+        assertEquals("export", store.picked)
         assertNull(store.doing)
         assertEquals(1, store.goal.stuckOnBlocker)
-        assertFalse(store.state.value.wantsKeyboard)
+        // Naming what is in the way comes next.
+        assertTrue(store.state.value.wantsKeyboard)
     }
 
     @Test
     fun `a step is no longer being done once it no longer matters`() {
         val store = store("g" to Fixtures.ready(doing = "export"))
-        store.deleteStep("hours")
+        store.deleteStep("g", "hours")
         assertNull(store.doing)
         val unattainable = Fixtures.ready(doing = "export").withStep("export") { it.copy(isUnattainable = true) }
         assertNull(store("g" to unattainable).doing)
@@ -380,7 +407,7 @@ class GoalStoreTest {
         assertEquals(StepState.Done, store.stateOf("fear"))
         assertEquals(Note.Accepted("Scared of what the client says"), store.note)
         store.undo()
-        assertEquals("fear", store.asked)
+        assertEquals("fear", store.picked)
         assertEquals(StepState.Blocked, store.stateOf("fear"))
     }
 
@@ -393,6 +420,7 @@ class GoalStoreTest {
         assertTrue(store.setTime("export", later))
         assertEquals(Note.Postponed("Export the time tracker", later), store.note)
         assertEquals(StepState.Later, store.stateOf("export"))
+        assertEquals("export", store.focus)
         assertNull(store.goal.doing)
         assertEquals(later, store.state.value.nextWake)
 
@@ -420,9 +448,7 @@ class GoalStoreTest {
         other.start("login")
         assertEquals("login", other.doing)
         assertNull(other.goal.steps["login"]?.notBefore)
-        assertNull(other.focus)
-        other.putBack()
-        assertNull(other.doing)
+        assertEquals("login", other.focused)
     }
 
     // ---- Ready steps of every goal
@@ -443,11 +469,11 @@ class GoalStoreTest {
     }
 
     @Test
-    fun `starting a ready step opens its goal with only that step`() {
+    fun `starting a ready step opens its goal at the step being done`() {
         val store = store("a" to Fixtures.ready(), "b" to Fixtures.ready(), isOpen = false)
         store.start(ReadyStep("b", "draft"))
         assertEquals("b", store.state.value.place.goalId)
-        assertEquals("draft", store.doing)
+        assertEquals("draft", store.focused)
         assertNull(storage.saved["a"]?.doing)
         store.start(ReadyStep("gone", "draft"))
         assertEquals("b", store.state.value.place.goalId)
@@ -457,11 +483,65 @@ class GoalStoreTest {
     fun `going back to the step being done only opens its goal`() {
         val store = store("a" to Fixtures.ready(doing = "draft"), isOpen = false)
         store.start(ReadyStep("a", "draft"))
-        assertEquals("draft", store.doing)
+        assertEquals("draft", store.focused)
         assertEquals(0, storage.saveCount)
     }
 
     // ---- Saving
+
+    @Test
+    fun `a step being done is in progress and not up next`() {
+        val store = store("a" to Fixtures.ready(doing = "draft"), "b" to Fixtures.ready(), isOpen = false)
+        assertEquals(listOf(ReadyStep("a", "draft")), store.state.value.stepsInProgress)
+        assertEquals(
+            listOf(ReadyStep("a", "export"), ReadyStep("b", "export"), ReadyStep("b", "draft")),
+            store.state.value.upNext,
+        )
+    }
+
+    @Test
+    fun `opening a goal shows the goal, and the step being done only once it is continued or picked`() {
+        val store = store("g" to Fixtures.ready(doing = "draft"))
+        assertNull(store.focused)
+        store.continueDoing()
+        assertEquals("draft", store.focused)
+        store.pickStep("export")
+        assertNull(store.focused)
+        assertEquals("draft", store.doing)
+        store.pickStep("draft")
+        assertEquals("draft", store.focused)
+        store.openGoal("g")
+        assertNull(store.focused)
+        assertEquals(0, storage.saveCount)
+    }
+
+    @Test
+    fun `without a step being done there is nothing to continue`() {
+        val store = store("g" to Fixtures.ready())
+        store.continueDoing()
+        assertFalse(store.state.value.place.isFocusing)
+    }
+
+    @Test
+    fun `a ready step can be opened without starting it`() {
+        val store = store("a" to Fixtures.ready(), "b" to Fixtures.ready(), isOpen = false)
+        store.open(ReadyStep("b", "gone"))
+        assertEquals(Place(), store.state.value.place)
+        store.open(ReadyStep("b", "draft"))
+        assertEquals(Place("b", "draft"), store.state.value.place)
+        assertEquals(0, storage.saveCount)
+    }
+
+    @Test
+    fun `a step is deleted from home without opening its goal, and Undo stays there`() {
+        val store = store("a" to Fixtures.ready(), isOpen = false)
+        store.deleteStep("a", "draft")
+        assertEquals(Place(), store.state.value.place)
+        assertFalse("draft" in storage.saved.getValue("a").steps)
+        store.undo()
+        assertEquals(Place(), store.state.value.place)
+        assertEquals(Fixtures.ready(), storage.saved["a"])
+    }
 
     @Test
     fun `a failed save keeps the change and says so until one works`() {
@@ -490,7 +570,7 @@ class GoalStoreTest {
         store.restore(Place("gone", "x"))
         assertEquals(Place(), store.state.value.place)
         store.restore(Place("g", "draft"))
-        assertEquals("draft", store.asked)
+        assertEquals("draft", store.picked)
     }
 
     // ---- Changes from elsewhere
@@ -509,7 +589,7 @@ class GoalStoreTest {
         store.adopt(mapOf("g" to goalWith(doing = "goal").withNews()))
         assertEquals("News", store.goal.steps["b"]?.text)
         assertEquals("a", store.doing)
-        store.putBack()
+        store.finish("a")
         assertNull(store.doing)
     }
 
@@ -519,7 +599,7 @@ class GoalStoreTest {
         store.pickStep("b")
         store.adopt(mapOf("g" to goalWith(doing = "a")))
         assertNull(store.doing)
-        assertEquals("b", store.asked)
+        assertEquals("b", store.picked)
         store.rename("b", "Better name")
         assertNull(store.doing)
         store.openGoal("g")
@@ -535,23 +615,15 @@ class GoalStoreTest {
             return store.doing
         }
         assertEquals("b", after { start("b") })
-        assertNull(after { finish("b") })
-        assertNull(after { setTime("b", now + 1) })
+        assertNull(after { finish("a") })
+        assertNull(after { setTime("a", now + 1) })
         assertNull(after { hitBlocker("a") })
+        // Another step has nothing to do with the one being done.
+        assertEquals("a", after { finish("b") })
         val store = store("g" to goalWith(doing = "a"))
         store.adopt(mapOf("g" to goalWith(doing = "goal").withNews()))
         store.startSmaller("a", "A bit of it")
         assertEquals("A bit of it", store.goal.steps[store.doing]?.text)
-    }
-
-    @Test
-    fun `a step that is dealt with is no longer asked about`() {
-        for (change in listOf<GoalStore.() -> Unit>({ finish("b") }, { setTime("b", now + 1) }, { start("b"); putBack() })) {
-            val store = store("g" to goalWith())
-            store.pickStep("b")
-            store.change()
-            assertNull(store.asked)
-        }
     }
 
     @Test
@@ -562,13 +634,6 @@ class GoalStoreTest {
         assertNull(store.state.value.place.goalId)
         store.undo()
         assertEquals("g", store.state.value.place.goalId)
-    }
-
-    @Test
-    fun `a new goal's question stays when blockers are added elsewhere`() {
-        val store = store("g" to goal("goal" to step(text = "G")))
-        store.adopt(mapOf("g" to goalWith()))
-        assertEquals("goal", store.asked)
     }
 
     @Test
